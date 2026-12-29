@@ -84,10 +84,13 @@ const $=i=>document.getElementById(i), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // diffuse rms granularity 14 (density 1.0, 48 micron aperture). The toe width is an estimate.
 const XX={gamma:.66,base:.2,rms:.014,aperture:48,toe:.16,start:-.05,frame:22000,range:Math.log10(201)};
 const xx=h=>XX.gamma*XX.toe*Math.log1p(Math.exp(h/XX.toe)); // density above base for log exposure h
-const FIT=[4.0,4.0,2.79,1.23,1.11,0.94,0.71,0.44,0.54]; // correction to the calculated grain, from shadows to highlights, measured from released stills
+const FIT=[2.2,2.2,2.2,1.18,0.97,0.8,0.58,0.37,0.43]; // correction to the calculated grain, from shadows to highlights, measured from released stills
 const phone=matchMedia('(pointer:coarse)').matches, MAX=phone?3200:4096;
 // ---------- settings ----------
 const S=[
+ {h:'Adapt to photo',d:'Neutralizes the light, sets exposure for the subject, then dodges and burns, as a film grade would.'},
+ {k:'auto',n:'Neutralize and expose',a:0,b:100,s:1,f:v=>v+'%'},
+ {k:'dodge',n:'Dodge and burn',a:0,b:200,s:5,f:v=>v+'%'},
  {h:'Ortho mix',d:'Red light is discarded. Skin, lips and blood darken; blue eyes and sky brighten.'},
  {k:'exp',n:'Exposure',a:-3,b:3,s:.05,f:v=>(v>0?'+':'')+v.toFixed(2)+' stops'},
  {k:'blue',n:'Green to blue balance',a:0,b:100,s:1,f:v=>(100-v)+' / '+v},
@@ -104,6 +107,7 @@ const S=[
  {h:'Color layer',d:'An oversaturated copy, mixed in faintly so the film texture stays dominant.'},
  {k:'sat',n:'Layer saturation',a:0,b:400,s:5,f:v=>v+'%'},
  {k:'mix',n:'Amount mixed in',a:0,b:40,s:1,f:v=>v+'%'},
+ {k:'tame',n:'Tame strong colors',a:0,b:100,s:1,f:v=>v},
  {h:'Vintage lens',d:'Bright areas bleed into dark ones, and the corners go soft and dim. Background blur is for photos of people. It loads a 21 MB cutout model once, and runs on this device.'},
  {k:'glow',n:'Glow',a:0,b:100,s:1,f:v=>v},
  {k:'soft',n:'Softness',a:0,b:100,s:1,f:v=>v},
@@ -119,15 +123,16 @@ const S=[
  {k:'fx',n:'Left to right',a:0,b:100,s:1,f:v=>v},
  {k:'fy',n:'Top to bottom',a:0,b:100,s:1,f:v=>v}];
 const FR=['fz','fx','fy'], KEEP=['fz','fx','fy','dof'];
-const BASE={exp:.2,blue:50,red:0,con:108,blk:28,scale:50,expand:100,grain:100,size:55,fog:75,mid:45,sat:250,mix:8,glow:25,soft:38,dof:0,vig:45,dens:65,tint:-30,hue:0,blow:0,fz:100,fx:50,fy:40};
-const PRE={Daylight:{},'Low sun':{exp:.55,scale:55,blk:26,tint:-20},Dusk:{exp:-.2,dens:78,tint:-78,hue:40,mix:7},Interior:{exp:-.7,blk:50,dens:62,glow:55,blow:100,fog:25},Firelight:{blue:0,exp:-.2,blk:42,vig:55,dens:80,tint:90,fog:30},Moonlight:{blue:65,exp:-.7,mix:1,blk:35,dens:92,tint:-22,hue:75,vig:55,fog:25},'Silver print':{exp:0,con:112,blk:50,size:100,grain:70,fog:25,mid:55,glow:0,soft:0,vig:35,dens:0,tint:0}};
+const BASE={auto:100,dodge:100,tame:75,exp:.2,blue:50,red:0,con:108,blk:28,scale:50,expand:100,grain:100,size:55,fog:75,mid:45,sat:250,mix:8,glow:25,soft:38,dof:0,vig:45,dens:65,tint:-30,hue:0,blow:0,fz:100,fx:50,fy:40};
+const PRE={Daylight:{},'Low sun':{exp:.55,scale:55,blk:26,tint:-20},Dusk:{exp:-.2,dens:78,tint:-78,hue:40,mix:7},Interior:{exp:-.7,blk:50,dens:62,glow:55,blow:100,fog:25},Firelight:{blue:0,exp:-.2,blk:42,vig:55,dens:80,tint:90,fog:30},Moonlight:{blue:65,exp:-.7,mix:1,blk:35,dens:92,tint:-22,hue:75,vig:55,fog:25},'Silver print':{tame:50,exp:0,con:112,blk:50,size:100,grain:70,fog:25,mid:55,glow:0,soft:0,vig:35,dens:0,tint:0}};
 let P={...BASE}, pre='Daylight', crop=false, zoom=false, view=6;
 try{const o=JSON.parse(localStorage.getItem('rbfl')||'null');if(o)restore(o)}catch{}
 function restore(o){const old=!('dens' in (o.P||{}));pre=o.pre in PRE?o.pre:'';crop=!!o.crop; P={...BASE,...PRE[pre]}; if(old&&pre)return; // saved before the print controls existed: reapply the preset
- for(const k in BASE)if(Number.isFinite(o.P?.[k]))P[k]=o.P[k]; if(old)P.dens=P.tint=P.glow=P.soft=0}
+ for(const k in BASE)if(Number.isFinite(o.P?.[k]))P[k]=o.P[k]; if(old)P.dens=P.tint=P.glow=P.soft=0; if(!('auto' in o.P)){if(pre)P={...BASE,...PRE[pre],dof:P.dof,fz:P.fz,fx:P.fx,fy:P.fy};else P.auto=P.dodge=P.tame=0}}
 const state=()=>({P,pre,crop});
 const keep=()=>{try{localStorage.setItem('rbfl',JSON.stringify(state()))}catch{}};
 // ---------- color tables ----------
+const LG=new Float32Array(65536).map((_,i)=>Math.log2(i/65535+.004));
 const enc=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055, dec=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
 const DEC=new Uint16Array(256).map((_,i)=>Math.round(dec(i/255)*65535)), K=200, LK=Math.log(K+1), N=8191;
 // ---------- grain: two wrapping noise tiles of different size, so no visible repeat ----------
@@ -142,6 +147,26 @@ function tile(n,sig,seed){
  let q=0; for(const v of a)q+=v*v; q=1/Math.sqrt(q/a.length); for(let i=0;i<a.length;i++)a[i]*=q;
  const ks=Object.keys(tiles); if(ks.length>7)delete tiles[ks[0]];
  return tiles[key]=a}
+// ---------- crystal grain. Ported from SilverGrain (AGPL-3.0, github.com/kjerk/silvergrain), after Newson et al. 2017 ----------
+// Film is modelled as opaque disks scattered at random; more exposure means more disks. SilverGrain tests every sample against
+// nearby disks for each pixel. Here each disk also gets a random rank, and every sample keeps the lowest rank covering it. One pass
+// then gives the same pattern at every exposure, so a small repeating tile replaces the per-pixel simulation.
+const LV=12, TOP=.75, crystalTiles={};
+function crystals(rad){
+ const key=rad.toFixed(2); if(crystalTiles[key])return crystalTiles[key];
+ const Q=4, r0=Math.max(.8,rad*Q), n=r0<1.4?256:512, N=n*Q, rank=new Float32Array(N*N).fill(2);
+ let z=20161; const rnd=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const sg=.35, mu=Math.log(r0)-sg*sg/2, count=-Math.log(1-TOP)*N*N/(Math.PI*r0*r0*Math.exp(sg*sg));
+ for(let i=0;i<count;i++){const x=rnd()*N,y=rnd()*N,m=rnd(),R=Math.min(r0*2.6,Math.exp(mu+sg*Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(6.2832*rnd()))),R2=R*R;
+  for(let b=Math.ceil(y-R);b<=y+R;b++)for(let a=Math.ceil(x-R);a<=x+R;a++)if((a-x)*(a-x)+(b-y)*(b-y)<R2){const q=((b+N)%N)*N+(a+N)%N;if(m<rank[q])rank[q]=m}}
+ // Real crystals are far smaller than a pixel, so coverage stays between 22% and 72%: outside that, single disks show up as specks.
+ const out=[], w=[.21,.58,.21];
+ for(let j=0;j<LV;j++){const cut=Math.log(1-(.22+.5*j/(LV-1)))/Math.log(1-TOP); let a=new Float32Array(n*n);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(rank[y*N+x]<cut)a[(y>>2)*n+(x>>2)]++;
+  for(let p=0;p<2;p++){const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let i=-1;i<2;i++)v+=w[i+1]*a[p?((y+i+n)%n)*n+x:y*n+(x+i+n)%n];b[y*n+x]=v}a=b}
+  let m=0,v=0;for(const q of a)m+=q;m/=a.length;for(const q of a)v+=(q-m)**2;v=1/Math.sqrt(v/a.length);for(let i=0;i<a.length;i++)a[i]=(a[i]-m)*v;out.push(a)}
+ const ks=Object.keys(crystalTiles);if(ks.length>5)delete crystalTiles[ks[0]];
+ return crystalTiles[key]={n,out}}
 // ---------- lens maps: small blurred copies of the picture, sampled smoothly for glow and softness ----------
 function blurMap(s,L,sig){const m=shrink(s,L),{w,h}=m,n=Math.ceil(sig*3),k=[];let a=Float32Array.from(m.d),t=0;for(let i=-n;i<=n;i++){k.push(Math.exp(-i*i/(2*sig*sig)));t+=k[i+n]}
  for(const[dx,dy]of[[1,0],[0,1]]){const b=new Float32Array(a.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<3;c++){let v=0;for(let i=-n;i<=n;i++)v+=k[i+n]*a[(clamp(y+dy*i,0,h-1)*w+clamp(x+dx*i,0,w-1))*3+c];b[(y*w+x)*3+c]=v/t}a=b}return{w,h,d:a}}
@@ -150,14 +175,14 @@ function take(m,u,v){let x=clamp(u*m.w-.5,0,m.w-1.001),y=clamp(v*m.h-.5,0,m.h-1.
  for(let c=0;c<3;c++)T[c]=d[a+c]*e+d[a+q+c]*f+d[b+c]*g+d[b+q+c]*h}
 // ---------- the pipeline. src: linear 16-bit RGB. Renders rect (x0,y0,w,h) of a W x H frame ----------
 function render(src,W,H,x0,y0,w,h,out,stage){
- const p=P, gain=2**p.exp, c=p.scale/100, r=p.red/100, wb=p.blue/100*(1-r), wg=(1-r)-wb;
+ const p=P, zz=p.auto/100, evA=p.exp+fit.ev*zz, WR=1+(fit.wb[0]-1)*zz, WB=1+(fit.wb[2]-1)*zz, dg=stage>1?fit.k*p.dodge/100:0, gain=2**(stage<2?0:evA), c=p.scale/100, r=p.red/100, wb=p.blue/100*(1-r), wg=(1-r)-wb;
  const rec=new Float32Array(65536), ton=new Float32Array(65536), col=new Float32Array(65536), pv=Math.log(.18*K+1)/LK;
  for(let i=0;i<65536;i++){const L=i/65535*gain; let t=Math.log(L*K+1)/LK;
   t=pv+(t-pv)*p.con/100; const q=clamp(1-t,0,1); t-=p.blk/100*.3*q*q; if(t>1)t=1+.08*(1-Math.exp(-(t-1)/.08));
   rec[i]=xx(XX.start+Math.max(0,t)*c*XX.range); ton[i]=Math.max(0,t); col[i]=enc(Math.min(1,L))}
  const m=p.mid/100*.75, look=new Float32Array(N+1);
  for(let i=0;i<=N;i++){const t=i/N*1.2, L=(Math.exp(t*LK)-1)/K; let v=enc(L); v=v<.75?v:.75+.25*(1-Math.exp(-(v-.75)/.25)); look[i]=v*(1-m)+m*v*v*(3-2*v)}
- const long=Math.max(W,H), sg=Math.max(.32,p.size/100*long/3000), A=tile(512,sg,7), B=tile(389,Math.max(.5,sg*2),99);
+ const long=Math.max(W,H), sg=Math.max(.32,p.size/100*long/3000), C=crystals(Math.max(.2,p.size/100*1.1*long/3000)), Cm=C.n-1, Cn=C.n, B=tile(389,Math.max(.5,sg*2),99);
  // Grain: rms density scales with 1/sqrt(sampled area) and with sqrt(density). Film frame is 22 mm wide.
  const pitch=XX.frame/long, ga=XX.rms*XX.aperture*Math.sqrt(Math.PI)/2/pitch/(3.545*Math.max(.3,.55*long/3000))*p.grain/100;
  const gs=new Float32Array(65).map((_,i)=>{const u=i/8,j=Math.min(7,u|0);return FIT[j]+(FIT[j+1]-FIT[j])*(u-j)});
@@ -173,22 +198,24 @@ function render(src,W,H,x0,y0,w,h,out,stage){
   const n=1/(.2126*r+.7152+.0722*b);CR[i]=r*n;CGr[i]=n;CB[i]=b*n}
  const TC=[CR,CGr,CB];
  const CG=1.4; // color gain, matched to skin in a released before/after frame
+ const lk=p.blue+'_'+p.red+'_'+p.auto; if(dg>0&&pic.lmKey!==lk){pic.lm=lightMap(pic.src,p);pic.lmKey=lk} const lmid=-2.47-evA, tm=1.4-p.tame/100*1.28;
  let o=0;
- for(let y=y0;y<y0+h;y++){const ya=(y&511)<<9, yb=(y%389)*389, dy=(y-cy)*(y-cy);
+ for(let y=y0;y<y0+h;y++){const yb=(y%389)*389, dy=(y-cy)*(y-cy);
   for(let x=x0;x<x0+w;x++){
    const i=(y*W+x)*3; let R=src[i],G=src[i+1],Bl=src[i+2];
    if(stage===0||stage===1){let a=col[R],b=col[G],d=col[Bl]; if(stage)a=b=d=enc(Math.min(1,(.2126*R+.7152*G+.0722*Bl)/65535*gain)); out[o]=a*255;out[o+1]=b*255;out[o+2]=d*255;out[o+3]=255;o+=4;continue}
    const d2=((x-cx)*(x-cx)+dy)*rr, vi=1-vg*d2*(.4+.6*d2);
+   if(stage>1){R=Math.min(65535,R*WR)|0;Bl=Math.min(65535,Bl*WB)|0}
    if(lens){const u=(x+.5)/W,z=(y+.5)/H; if(so){take(pic.sm,u,z);const k=Math.min(.92,so*(.3+1.1*d2));R+=(T[0]-R)*k;G+=(T[1]-G)*k;Bl+=(T[2]-Bl)*k} if(gl){take(pic.gm,u,z);R+=(T[0]-R)*gl;G+=(T[1]-G)*gl;Bl+=(T[2]-Bl)*gl} R|=0;G|=0;Bl|=0}
-   const q=(r*R+wg*G+wb*Bl)*vi|0, den=rec[q], tn=ton[q];
+   let qv=(r*R+wg*G+wb*Bl)*vi; if(dg>0){take(pic.lm,(x+.5)/W,(y+.5)/H);const bs=T[0]*LG[qv|0]+T[1];const lift=-dg*(bs-lmid);qv=Math.min(65535,qv*2**(lift<0?Math.max(-.7,lift*.45):Math.min(2.4,lift*1.1)))} const q=qv|0, den=rec[q], tn=ton[q];
    let v;
    if(stage===2)v=look[Math.min(N,tn*up)|0];
-   else{const g=(A[ya+(x&511)]*.9+B[yb+x%389]*.44)*ga*Math.sqrt(XX.base+den)*gs[Math.min(64,tn*64|0)], neg=Math.max(0,den+g);
+   else{const g=((()=>{const e=Math.min(LV-1.001,tn*(LV-1)),j=e|0,f=e-j,q=(y&Cm)*Cn+(x&Cm);return C.out[j][q]*(1-f)+C.out[j+1][q]*f})()*.95+B[yb+x%389]*.3)*ga*Math.sqrt(XX.base+den)*gs[Math.min(64,tn*64|0)], neg=Math.max(0,den+g);
     if(stage===3)v=.92-.85*neg; else v=look[clamp((back[clamp((neg-dLo*.2)*bk,0,2048)|0]*ex+lift/c)*up,0,N)|0]}
    if(stage>4){
     const a=col[R],b=col[G],d=col[Bl], l=.2126*a+.7152*b+.0722*d, f=stage===5?1:mix, k=stage===5?0:(1-mix)*v;
     out[o]=(k+f*clamp(l+(a-l)*sat,0,1))*255; out[o+1]=(k+f*clamp(l+(b-l)*sat,0,1))*255; out[o+2]=(k+f*clamp(l+(d-l)*sat,0,1))*255;
-    if(stage===6){const hold=Math.min(1,v*1.25/(l+.02)), lv=pr[clamp(k+f*l,0,1)*1024|0]*256|0; for(let c=0;c<3;c++){const e=pr[clamp(k+f*l+f*CG*((c?c>1?d:b:a)-l)*sat*hold,0,1)*1024|0];out[o+c]=(FL+(1-FL)*e)*TC[c][lv]*255}}
+    if(stage===6){const cs=Math.max(Math.abs(a-l),Math.abs(b-l),Math.abs(d-l))*sat+1e-6, hold=Math.min(1,v*1.25/(l+.02))*tm*Math.tanh(cs/tm)/cs, lv=pr[clamp(k+f*l,0,1)*1024|0]*256|0; for(let c=0;c<3;c++){const e=pr[clamp(k+f*l+f*CG*((c?c>1?d:b:a)-l)*sat*hold,0,1)*1024|0];out[o+c]=(FL+(1-FL)*e)*TC[c][lv]*255}}
    }else out[o]=out[o+1]=out[o+2]=v*255;
    out[o+3]=255;o+=4}}
 }
@@ -231,8 +258,27 @@ function dofFull(){const key=''+P.dof; if(dofKey===key&&dofPic)return dofPic; co
   for(let c=0;c<3;c++){const q=s.d[j+c],f=c?c>1?b:g:r;out[j+c]=m>=1?f:clamp(q+m*(f-T[c]),0,65535)}}
  dofKey=key;return dofPic={w:s.w,h:s.h,d:out}}
 const base=()=>P.dof>0&&near?dofFull():full;
+// ---------- adapting to the photo ----------
+let fit={wb:[1,1,1],ev:0,k:.2,cool:1};
+const lg=x=>Math.log2(x+.004);
+function analyse(s){const m=shrink(s,220),{w,h,d}=m,n=w*h; let r=0,g=0,b=0;
+ // Light color: high-power mean of pixels that aren't clipped or strongly colored ("shades of gray").
+ for(let i=0;i<n;i++){const R=d[i*3]/65535,G=d[i*3+1]/65535,B=d[i*3+2]/65535,M=Math.max(R,G,B),k=Math.min(R,G,B);if(M>.93||M<.01)continue;const q=Math.exp(-((((M-k)/M)/.55)**2));r+=q*R**4;g+=q*G**4;b+=q*B**4}
+ r=Math.sqrt(Math.sqrt(r))+1e-4;g=Math.sqrt(Math.sqrt(g))+1e-4;b=Math.sqrt(Math.sqrt(b))+1e-4; const c=v=>clamp(v,.6,1.9)**.75; const wb=[c(g/r),1,c(g/b)];
+ // Subject exposure: tone of the picture as red-blind film sees it, weighted to the middle.
+ const L=new Float32Array(n);let W=0,A=0,A2=0,U=0;const hist=new Float32Array(256);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,v=lg(Math.min(1,(d[i*3+1]+Math.min(65535,d[i*3+2]*wb[2]))/131070));L[i]=v;const dx=(x/w-.5)/.32,dy=(y/h-.52)/.36,q=.18+Math.exp(-(dx*dx+dy*dy)/2);W+=q;A+=q*v;U+=v;hist[clamp((v+8)*32|0,0,255)]+=q}
+ A/=W;for(let i=0;i<n;i++)A2+=(L[i]-U/n)**2; const sd=Math.sqrt(A2/n);
+ let t=0,i=0;for(;i<255&&t<W*.5;i++)t+=hist[i]; const mid=(i/32-8)*.5+A*.5;
+ return{wb,mid,sd,ev:mid<-2.55?Math.min(2,(-2.55-mid)*.75):Math.max(-.3,(-2.55-mid)*.22),k:clamp(.12+(sd-1.35)*.28,.1,.5)}}
+// Dodge and burn: an edge-aware local average (guided filter) says how bright each area is, and pulls it toward middle gray.
+function lightMap(s,p){const m=shrink(s,260),{w,h,d}=m,n=w*h,r=Math.max(3,Math.round(Math.max(w,h)/22)),I=new Float32Array(n),z=p.auto/100, wb=1+(fit.wb[2]-1)*z,q=p.red/100,b=p.blue/100*(1-q);
+ for(let i=0;i<n;i++)I[i]=lg(Math.min(1,(q*d[i*3]+(1-q-b)*d[i*3+1]+b*Math.min(65535,d[i*3+2]*wb))/65535));
+ const box=a=>{for(let v=0;v<2;v++){const o=new Float32Array(n),A=v?w:h,B=v?h:w,st=v?w:1;for(let l=0;l<A;l++){const f=v?l:l*w;let t=0,c=0;for(let i=0;i<=r&&i<B;i++){t+=a[f+i*st];c++}for(let i=0;i<B;i++){o[f+i*st]=t/c;if(i+r+1<B){t+=a[f+(i+r+1)*st];c++}if(i-r>=0){t-=a[f+(i-r)*st];c--}}}a=o}return a};
+ const M=box(I),V=box(I.map(v=>v*v)),a=new Float32Array(n),c=new Float32Array(n);for(let i=0;i<n;i++){const v=V[i]-M[i]*M[i];a[i]=v/(v+.35);c[i]=M[i]*(1-a[i])}
+ const a2=box(a),c2=box(c),o=new Float32Array(n*3);for(let i=0;i<n;i++){o[i*3]=a2[i];o[i*3+1]=c2[i]}return{w,h,d:o}}
 let ox=.5, oy=.5;
-function setup(){if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=null; pic.src=s; pic.prev=shrink(s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.th=shrink(pic.prev,170); ox=oy=.5; draw(); thumbs()}
+function setup(){if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=null; fit=analyse(s); pic.lmKey=''; pic.src=s; pic.prev=shrink(s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.th=shrink(pic.prev,170); ox=oy=.5; draw(); thumbs()}
 const fine=()=>big2||=grow(pic.src);
 const big=$('big'), bx=big.getContext('2d'), NAMES=['Original','Plain B&W','Ortho','Thin negative','Expanded','Color layer','Final'];
 let held=false, queued=0;
