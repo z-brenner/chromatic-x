@@ -10,7 +10,7 @@ CHROMATIC-X gives a photo the look of orthochromatic film printed through Eastma
 
 ## What it does
 
-First the app adapts to the photo. It neutralizes the color of the light, sets exposure for the subject, then dodges and burns.
+First the app adapts to the photo. It neutralizes the color of the light, sets exposure for the subject, then dodges and burns. It also raises fine contrast, because black-and-white negative film etches texture such as hair, skin and cloth. Soft photos get more of this than crisp ones.
 
 The rest of the pipeline follows the process that cinematographer Jarin Blaschke has described for Robert Eggers' film *Werwulf*.
 
@@ -19,6 +19,8 @@ The rest of the pipeline follows the process that cinematographer Jarin Blaschke
 3. **Expansion.** The negative is stretched back to full contrast. This amplifies the grain and costs shadow detail.
 4. **Color layer.** A copy of the photo at 250% saturation is mixed back in at 8%.
 5. **Final print.** The result is printed dark, with a color cast that changes with brightness.
+
+The preview is a reduced copy of a large render, so its grain matches the saved file at that size.
 
 Every stage can be viewed on its own, and every step has a slider.
 
@@ -39,7 +41,7 @@ Every stage can be viewed on its own, and every step has a slider.
 |---|---|
 | Red removal, equal green and blue, 250% color at 8%, half tonal scale | Published interviews with the cinematographer |
 | Film contrast and grain strength | Kodak data sheet H-1-5222: gamma 0.66, rms granularity 14 |
-| Tone, color cast and grain by brightness | Measured from eleven released stills, which are compressed web images |
+| Tone, color cast, fine contrast, and grain by brightness and frequency | Measured from eleven released stills, which are compressed web images |
 | Automatic exposure, white balance, dodge and burn, color taming, grain clump size | Tuned by eye on 24 varied photos |
 | Film toe, fog, lens glow, vignette, moonlight mix, blend method | Estimated by eye |
 

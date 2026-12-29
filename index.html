@@ -145,7 +145,7 @@ body.home #hello{display:block;position:absolute;left:0;right:0;bottom:0;z-index
 <details id="how"><summary>See how it’s made</summary><p>Each step of the process, on your photo. Pick one to view it.</p><ol id="steps"></ol></details>
 <details><summary>About the look</summary>
 <p>It follows the process cinematographer Jarin Blaschke described for Robert Eggers’ film <i>Werwulf</i>: red removed completely, equal green and blue in daylight, green only for firelight, about half the usual tonal scale on the Double-X negative, and color at 250% saturation mixed in at 8%.</p>
-<p>Contrast and grain strength start from Kodak’s Double-X data sheet and are corrected to match eleven released stills, which also set the tone and color cast. Those are compressed web images, and Low sun has no matching still. The film’s toe, fog, lens glow, vignette, moonlight mix, blend method and automatic adjustments are estimates. This is a simulation, not a measured film profile.</p>
+<p>Contrast and grain strength start from Kodak’s Double-X data sheet and are corrected to match eleven released stills, which also set the tone, color cast and fine detail. Those are compressed web images, and Low sun has no matching still. The film’s toe, fog, lens glow, vignette, moonlight mix, blend method and automatic adjustments are estimates. This is a simulation, not a measured film profile.</p>
 <p>The grain pattern is adapted from <a href="https://github.com/kjerk/silvergrain">SilverGrain</a>. RAW files are decoded with <a href="https://github.com/ybouane/flashraw">FlashRaw</a>. If a camera isn’t supported, the preview stored in the file is used and you’ll see a note.</p>
 <p>CHROMATIC-X is free software under the GNU Affero GPL, version 3 or later, with no warranty. Get the <a href="https://github.com/z-brenner/chromatic-x">source code</a>, or read the <a href="LICENSE.txt">license</a> and <a href="NOTICE.txt">credits</a>. It isn’t affiliated with Kodak or the makers of the film.</p></details>
 </section></div>
@@ -157,7 +157,7 @@ const $=i=>document.getElementById(i), clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // diffuse rms granularity 14 (density 1.0, 48 micron aperture). The toe width is an estimate.
 const XX={gamma:.66,base:.2,rms:.014,aperture:48,toe:.16,start:-.05,frame:22000,range:Math.log10(201)};
 const xx=h=>XX.gamma*XX.toe*Math.log1p(Math.exp(h/XX.toe)); // density above base for log exposure h
-const FIT=[2.2,2.2,2.2,1.18,0.97,0.8,0.58,0.37,0.43]; // correction to the calculated grain, from shadows to highlights, measured from released stills
+const FIT=[2.2,2.2,2.2,1.27,0.91,0.77,0.55,0.34,0.41]; // correction to the calculated grain, from shadows to highlights, measured from released stills
 const phone=matchMedia('(pointer:coarse)').matches, MAX=phone?3200:4096;
 // ---------- settings ----------
 const S=[
@@ -176,6 +176,7 @@ const S=[
  {k:'grain',m:1,n:'Grain',a:0,b:250,s:1,f:v=>v+'%'},
  {k:'size',n:'Grain size',a:50,b:250,s:1,f:v=>v+'%'},
  {k:'fog',n:'Base fog',a:0,b:100,s:1,f:v=>v},
+ {k:'det',m:1.5,n:'Detail',a:0,b:200,s:5,f:v=>v+'%'},
  {k:'mid',n:'Midtone steepness',a:0,b:100,s:1,f:v=>v},
  {h:'Color layer',d:'An oversaturated copy, mixed in faintly so the film texture stays dominant.'},
  {k:'sat',n:'Layer saturation',a:0,b:400,s:5,f:v=>v+'%'},
@@ -196,12 +197,12 @@ const S=[
  {k:'fx',n:'Left to right',a:0,b:100,s:1,f:v=>v},
  {k:'fy',n:'Top to bottom',a:0,b:100,s:1,f:v=>v}];
 const FR=['fz','fx','fy'], KEEP=['fz','fx','fy','dof'];
-const BASE={auto:100,dodge:100,tame:75,exp:.2,blue:50,red:0,con:108,blk:28,scale:50,expand:100,grain:100,size:55,fog:75,mid:45,sat:250,mix:8,glow:25,soft:38,dof:0,vig:45,dens:65,tint:-30,hue:0,blow:0,fz:100,fx:50,fy:40};
-const PRE={Daylight:{},'Low sun':{exp:.55,scale:55,blk:26,tint:-20},Dusk:{exp:-.2,dens:78,tint:-78,hue:40,mix:7},Interior:{exp:-.7,blk:50,dens:62,glow:55,blow:100,fog:25},Firelight:{blue:0,exp:-.2,blk:42,vig:55,dens:80,tint:90,fog:30},Moonlight:{blue:65,exp:-.7,mix:1,blk:35,dens:92,tint:-22,hue:75,vig:55,fog:25},'Silver print':{tame:50,exp:0,con:112,blk:50,size:100,grain:70,fog:25,mid:55,glow:0,soft:0,vig:35,dens:0,tint:0}};
+const BASE={auto:100,dodge:90,tame:80,det:100,exp:.2,blue:50,red:0,con:108,blk:28,scale:50,expand:100,grain:100,size:55,fog:75,mid:70,sat:250,mix:8,glow:14,soft:8,dof:0,vig:45,dens:65,tint:-30,hue:0,blow:0,fz:100,fx:50,fy:40};
+const PRE={Daylight:{},'Low sun':{exp:.5,scale:55,blk:26,tint:-20},Dusk:{exp:-.3,dens:78,tint:-78,hue:40,mix:7},Interior:{exp:-.7,blk:50,dens:62,glow:55,blow:100,fog:25},Firelight:{blue:0,exp:-.2,blk:42,vig:55,dens:80,tint:90,fog:30},Moonlight:{blue:65,exp:-.7,mix:1,blk:35,dens:92,tint:-22,hue:75,vig:55,fog:25},'Silver print':{tame:50,exp:0,con:112,blk:50,size:100,grain:70,fog:25,mid:65,glow:0,soft:0,vig:35,dens:0,tint:0}};
 let P={...BASE}, pre='Daylight', crop=false, zoom=false, view=6;
 try{const o=JSON.parse(localStorage.getItem('rbfl')||'null');if(o)restore(o)}catch{}
 function restore(o){const old=!('dens' in (o.P||{}));pre=o.pre in PRE?o.pre:'';crop=!!o.crop; P={...BASE,...PRE[pre]}; if(old&&pre)return; // saved before the print controls existed: reapply the preset
- for(const k in BASE)if(Number.isFinite(o.P?.[k]))P[k]=o.P[k]; if(old)P.dens=P.tint=P.glow=P.soft=0; if(!('auto' in o.P)){if(pre)P={...BASE,...PRE[pre],dof:P.dof,fz:P.fz,fx:P.fx,fy:P.fy};else P.auto=P.dodge=P.tame=0}}
+ for(const k in BASE)if(Number.isFinite(o.P?.[k]))P[k]=o.P[k]; if(old)P.dens=P.tint=P.glow=P.soft=0; if(!('det' in o.P)){if(pre)P={...BASE,...PRE[pre],dof:P.dof,fz:P.fz,fx:P.fx,fy:P.fy};else P.auto=P.dodge=P.tame=0}}
 const state=()=>({P,pre,crop});
 const keep=()=>{try{localStorage.setItem('rbfl',JSON.stringify(state()))}catch{}};
 // ---------- color tables ----------
@@ -236,7 +237,7 @@ function crystals(rad){
  const out=[], w=[.21,.58,.21];
  for(let j=0;j<LV;j++){const cut=Math.log(1-(.22+.5*j/(LV-1)))/Math.log(1-TOP); let a=new Float32Array(n*n);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(rank[y*N+x]<cut)a[(y>>2)*n+(x>>2)]++;
-  for(let p=0;p<2;p++){const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let i=-1;i<2;i++)v+=w[i+1]*a[p?((y+i+n)%n)*n+x:y*n+(x+i+n)%n];b[y*n+x]=v}a=b}
+  for(let p=0;p<(rad<.3?0:2);p++){const b=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let i=-1;i<2;i++)v+=w[i+1]*a[p?((y+i+n)%n)*n+x:y*n+(x+i+n)%n];b[y*n+x]=v}a=b}
   let m=0,v=0;for(const q of a)m+=q;m/=a.length;for(const q of a)v+=(q-m)**2;v=1/Math.sqrt(v/a.length);for(let i=0;i<a.length;i++)a[i]=(a[i]-m)*v;out.push(a)}
  const ks=Object.keys(crystalTiles);if(ks.length>5)delete crystalTiles[ks[0]];
  return crystalTiles[key]={n,out}}
@@ -263,14 +264,14 @@ function render(src,W,H,x0,y0,w,h,out,stage){
  const dLo=xx(XX.start), dHi=xx(XX.start+1.25*c*XX.range), back=new Float32Array(2049); for(let i=0;i<2049;i++){const D=dLo*.2+(dHi-dLo*.2)*i/2048, h=XX.toe*Math.log(Math.expm1(D/XX.gamma/XX.toe));back[i]=(h-XX.start)/c/XX.range}
  const bk=2048/(dHi-dLo*.2), lift=p.fog/100*.022, ex=p.expand/100;
  const mix=p.mix/100, sat=p.sat/100, vg=p.vig/100*.75, cx=W/2, cy=H/2, rr=1/(cx*cx+cy*cy), up=N/1.2;
- const gl=p.glow/100*.4, so=p.soft/100, dn=p.dens/100, ti=p.tint/100, FL=p.fog/100*.07*dn, lens=stage>1&&stage!==5&&(gl>0||so>0);
+ const gl=p.glow/100*.4, so=p.soft/100, dn=p.dens/100, ti=p.tint/100, FL=p.fog/100*.07*dn, lens=stage>1&&stage!==5&&(gl>0||so>0), de=stage>1&&stage!==5?p.det/100*fit.det:0, d1=.75*de, d2_=.3*de;
  const pr=new Float32Array(1025); for(let i=0;i<1025;i++){const e=i/1024, top=1-.42*dn, b=clamp((e-.93)/.07,0,1);pr[i]=top*e**(1+.95*dn)+(.95-top)*p.blow/100*b*b*(3-2*b)}
  // Color cast by brightness, from released frames: cold peaks in the midtones, amber is strongest in the shadows, both fade toward white.
  const CR=new Float32Array(257),CGr=new Float32Array(257),CB=new Float32Array(257),hu=p.hue/100;
  for(let i=0;i<257;i++){const e=i/256; let r=1,b=1; if(ti<0){const w=e<.3?.55+.45*e/.3:Math.max(.3,1-(e-.3)*1.9);r=1+.33*ti*w;b=1-ti*w*(.2*hu-.13*(1-hu))}else if(ti>0){const w=e<.05?.5+e*10:e<.23?1:Math.max(.3,1-(e-.23)*1.95);r=1+.55*ti*w;b=1-.55*ti*w}
   const n=1/(.2126*r+.7152+.0722*b);CR[i]=r*n;CGr[i]=n;CB[i]=b*n}
  const TC=[CR,CGr,CB];
- const CG=1.4; // color gain, matched to skin in a released before/after frame
+ const CG=2; // color gain, matched to skin in a released before/after frame
  const lk=p.blue+'_'+p.red+'_'+p.auto; if(dg>0&&pic.lmKey!==lk){pic.lm=lightMap(pic.src,p);pic.lmKey=lk} const lmid=-2.47-evA, tm=1.4-p.tame/100*1.28;
  let o=0;
  for(let y=y0;y<y0+h;y++){const yb=(y%389)*389, dy=(y-cy)*(y-cy);
@@ -279,8 +280,11 @@ function render(src,W,H,x0,y0,w,h,out,stage){
    if(stage===0||stage===1){let a=col[R],b=col[G],d=col[Bl]; if(stage)a=b=d=enc(Math.min(1,(.2126*R+.7152*G+.0722*Bl)/65535*gain)); out[o]=a*255;out[o+1]=b*255;out[o+2]=d*255;out[o+3]=255;o+=4;continue}
    const d2=((x-cx)*(x-cx)+dy)*rr, vi=1-vg*d2*(.4+.6*d2);
    if(stage>1){R=Math.min(65535,R*WR)|0;Bl=Math.min(65535,Bl*WB)|0}
-   if(lens){const u=(x+.5)/W,z=(y+.5)/H; if(so){take(pic.sm,u,z);const k=Math.min(.92,so*(.3+1.1*d2));R+=(T[0]-R)*k;G+=(T[1]-G)*k;Bl+=(T[2]-Bl)*k} if(gl){take(pic.gm,u,z);R+=(T[0]-R)*gl;G+=(T[1]-G)*gl;Bl+=(T[2]-Bl)*gl} R|=0;G|=0;Bl|=0}
-   let qv=(r*R+wg*G+wb*Bl)*vi; if(dg>0){take(pic.lm,(x+.5)/W,(y+.5)/H);const bs=T[0]*LG[qv|0]+T[1];const lift=-dg*(bs-lmid);qv=Math.min(65535,qv*2**(lift<0?Math.max(-.7,lift*.45):Math.min(2.4,lift*1.1)))} const q=qv|0, den=rec[q], tn=ton[q];
+   let qs=0,qm=0; if(de){const u=(x+.5)/W,z=(y+.5)/H;take(pic.sm,u,z);qs=(r*WR*T[0]+wg*T[1]+wb*Math.min(65535,WB*T[2]))*vi;take(pic.md,u,z);qm=(r*WR*T[0]+wg*T[1]+wb*Math.min(65535,WB*T[2]))*vi}
+   if(lens){const u=(x+.5)/W,z=(y+.5)/H; if(so){take(pic.sm,u,z);const k=Math.min(.92,so*(.3+1.1*d2));R+=(T[0]-R)*k;G+=(T[1]-G)*k;Bl+=(T[2]-Bl)*k} if(gl){take(pic.gm,u,z);R+=Math.max(0,T[0]-R)*gl;G+=Math.max(0,T[1]-G)*gl;Bl+=Math.max(0,T[2]-Bl)*gl} R|=0;G|=0;Bl|=0}
+   let qv=(r*R+wg*G+wb*Bl)*vi; if(dg>0){take(pic.lm,(x+.5)/W,(y+.5)/H);const bs=T[0]*LG[qv|0]+T[1];const lift=-dg*(bs-lmid);qv=Math.min(65535,qv*2**(lift<0?Math.max(-.7,lift*.45):Math.min(2.4,lift*1.1)))} if(de){ // Black-and-white film etches texture: raise contrast at two fine scales, with a soft limit so edges don't ring.
+    const a=LG[Math.min(65535,qs)|0],e=Math.log2(Math.min(1,(r*R+wg*G+wb*Bl)*vi/65535)+.004)-a,b=a-LG[Math.min(65535,qm)|0],k=d1*.5*Math.tanh(e/.5)+d2_*.6*Math.tanh(b/.6);qv=Math.min(65535,qv*2**k)}
+   const q=qv|0, den=rec[q], tn=ton[q];
    let v;
    if(stage===2)v=look[Math.min(N,tn*up)|0];
    else{const g=((()=>{const e=Math.min(LV-1.001,tn*(LV-1)),j=e|0,f=e-j,q=(y&Cm)*Cn+(x&Cm);return C.out[j][q]*(1-f)+C.out[j+1][q]*f})()*.95+B[yb+x%389]*.3)*ga*Math.sqrt(XX.base+den)*gs[Math.min(64,tn*64|0)], neg=Math.max(0,den+g);
@@ -288,7 +292,7 @@ function render(src,W,H,x0,y0,w,h,out,stage){
    if(stage>4){
     const a=col[R],b=col[G],d=col[Bl], l=.2126*a+.7152*b+.0722*d, f=stage===5?1:mix, k=stage===5?0:(1-mix)*v;
     out[o]=(k+f*clamp(l+(a-l)*sat,0,1))*255; out[o+1]=(k+f*clamp(l+(b-l)*sat,0,1))*255; out[o+2]=(k+f*clamp(l+(d-l)*sat,0,1))*255;
-    if(stage===6){const cs=Math.max(Math.abs(a-l),Math.abs(b-l),Math.abs(d-l))*sat+1e-6, hold=Math.min(1,v*1.25/(l+.02))*tm*Math.tanh(cs/tm)/cs, lv=pr[clamp(k+f*l,0,1)*1024|0]*256|0; for(let c=0;c<3;c++){const e=pr[clamp(k+f*l+f*CG*((c?c>1?d:b:a)-l)*sat*hold,0,1)*1024|0];out[o+c]=(FL+(1-FL)*e)*TC[c][lv]*255}}
+    if(stage===6){const cs=Math.max(Math.abs(a-l),Math.abs(b-l),Math.abs(d-l))*sat+1e-6, hold=Math.min(1,v*1.25/(l+.02))*(a>d?1.15:.75)*tm*Math.tanh(cs/tm)/cs, tv=clamp(k+f*l,0,1), fade=1-.55*clamp((tv-.45)/.45,0,1), lv=pr[tv*1024|0]*256|0; for(let c=0;c<3;c++){const e=pr[clamp(k+f*l+f*CG*fade*((c?c>1?d:b:a)-l)*sat*hold,0,1)*1024|0];out[o+c]=(FL+(1-FL)*e)*TC[c][lv]*255}}
    }else out[o]=out[o+1]=out[o+2]=v*255;
    out[o+3]=255;o+=4}}
 }
@@ -303,12 +307,12 @@ function shrink(s,L){const k=Math.min(1,L/Math.max(s.w,s.h)), w=Math.max(1,Math.
  return{w,h,d}}
 function cut(s){const z=P.fz/100; let w=s.w*z,h=w/1.37; if(h>s.h*z&&s.w>=s.h*1.37){h=s.h*z;w=h*1.37} w=Math.round(w);h=Math.min(s.h,Math.round(h)); const x0=Math.round((s.w-w)*P.fx/100),y0=Math.round((s.h-h)*P.fy/100),d=new Uint16Array(w*h*3);
  for(let y=0;y<h;y++){const a=((y+y0)*s.w+x0)*3;d.set(s.d.subarray(a,a+w*3),y*w*3)} return{w,h,d}}
-// Small pictures are enlarged (up to 2.5x) before the film-out, so the grain is finer than the photo's own pixels.
-function grow(s){const k=Math.min(2.5,(phone?2600:3600)/Math.max(s.w,s.h)); if(k<1.1)return s; const w=Math.round(s.w*k),h=Math.round(s.h*k),d=new Uint16Array(w*h*3),cr=t=>[((-.5*t+1)*t-.5)*t,((1.5*t-2.5)*t)*t+1,((-1.5*t+2)*t+.5)*t,((.5*t-.5)*t)*t];
+// Small pictures are enlarged (up to 5x) before the film-out, so the grain is finer than the photo's own pixels.
+function grow(s){const g0=Math.max(s.w,s.h), k=Math.min(5,Math.max(Math.min(2.5,(phone?2600:3600)/g0),(phone?2000:2600)/g0)); if(k<1.1)return s; const w=Math.round(s.w*k),h=Math.round(s.h*k),d=new Uint16Array(w*h*3),cr=t=>[((-.5*t+1)*t-.5)*t,((1.5*t-2.5)*t)*t+1,((-1.5*t+2)*t+.5)*t,((.5*t-.5)*t)*t];
  const go=(a,sw,sh,dw,dh,vert)=>{const b=new Float32Array(dw*dh*3),N=vert?dh:dw,M=vert?sh:sw;for(let i=0;i<N;i++){const f=(i+.5)*M/N-.5,j=Math.floor(f),c=cr(f-j),q=[0,1,2,3].map(e=>clamp(j-1+e,0,M-1)*(vert?sw:1)*3);
    for(let l=0,E=vert?dw:dh;l<E;l++){const A=(vert?l:l*sw)*3,O=(vert?i*dw+l:l*dw+i)*3;for(let e=0;e<3;e++)b[O+e]=a[A+q[0]+e]*c[0]+a[A+q[1]+e]*c[1]+a[A+q[2]+e]*c[2]+a[A+q[3]+e]*c[3]}}return b};
  const o=go(go(s.d,s.w,s.h,w,s.h,false),w,s.h,w,h,true);for(let i=0;i<d.length;i++)d[i]=clamp(o[i],0,65535);return{w,h,d}}
-let big2=null;
+let big2=null, big3=null;
 // ---------- background blur, for photos of people ----------
 let near=null, dofKey='', dofPic=null, dw=null, wantCut=false;
 function cutInput(s){const k=Math.min(1,960/Math.max(s.w,s.h)),w=Math.max(32,Math.round(s.w*k/32)*32),h=Math.max(32,Math.round(s.h*k/32)*32),m=shrink(s,1300),n=w*h,px=new Float32Array(n*3);
@@ -338,12 +342,16 @@ function analyse(s){const m=shrink(s,220),{w,h,d}=m,n=w*h; let r=0,g=0,b=0;
  // Light color: high-power mean of pixels that aren't clipped or strongly colored ("shades of gray").
  for(let i=0;i<n;i++){const R=d[i*3]/65535,G=d[i*3+1]/65535,B=d[i*3+2]/65535,M=Math.max(R,G,B),k=Math.min(R,G,B);if(M>.93||M<.01)continue;const q=Math.exp(-((((M-k)/M)/.55)**2));r+=q*R**4;g+=q*G**4;b+=q*B**4}
  r=Math.sqrt(Math.sqrt(r))+1e-4;g=Math.sqrt(Math.sqrt(g))+1e-4;b=Math.sqrt(Math.sqrt(b))+1e-4; const c=v=>clamp(v,.6,1.9)**.75; const wb=[c(g/r),1,c(g/b)];
+ // Texture already in the photo: soft phone pictures get more help than crisp scans.
+ const t7=shrink(s,800),lw=t7.w,lh=t7.h,F=[];const lum=(x,y)=>lg((t7.d[(y*lw+x)*3+1]+t7.d[(y*lw+x)*3+2])/131070);
+ for(let y=2;y<lh-2;y+=3)for(let x=2;x<lw-2;x+=3){const c=lum(x,y);if(c>-6)F.push(Math.abs(c-(lum(x-2,y)+lum(x+2,y)+lum(x,y-2)+lum(x,y+2))/4))}
+ F.sort((a,b)=>a-b);const tex=F.length?F[F.length*.88|0]:.2;
  // Subject exposure: tone of the picture as red-blind film sees it, weighted to the middle.
  const L=new Float32Array(n);let W=0,A=0,A2=0,U=0;const hist=new Float32Array(256);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,v=lg(Math.min(1,(d[i*3+1]+Math.min(65535,d[i*3+2]*wb[2]))/131070));L[i]=v;const dx=(x/w-.5)/.32,dy=(y/h-.52)/.36,q=.18+Math.exp(-(dx*dx+dy*dy)/2);W+=q;A+=q*v;U+=v;hist[clamp((v+8)*32|0,0,255)]+=q}
  A/=W;for(let i=0;i<n;i++)A2+=(L[i]-U/n)**2; const sd=Math.sqrt(A2/n);
  let t=0,i=0;for(;i<255&&t<W*.5;i++)t+=hist[i]; const mid=(i/32-8)*.5+A*.5;
- return{wb,mid,sd,ev:mid<-2.55?Math.min(2,(-2.55-mid)*.75):Math.max(-.3,(-2.55-mid)*.22),k:clamp(.12+(sd-1.35)*.28,.1,.5)}}
+ return{wb,mid,sd,tex,det:clamp(.21/(tex+.02),.25,1.25),ev:mid<-2.55?Math.min(2,(-2.55-mid)*.75):Math.max(-.3,(-2.55-mid)*.22),k:clamp(.12+(sd-1.35)*.28,.1,.5)}}
 // Dodge and burn: an edge-aware local average (guided filter) says how bright each area is, and pulls it toward middle gray.
 function lightMap(s,p){const m=shrink(s,260),{w,h,d}=m,n=w*h,r=Math.max(3,Math.round(Math.max(w,h)/22)),I=new Float32Array(n),z=p.auto/100, wb=1+(fit.wb[2]-1)*z,q=p.red/100,b=p.blue/100*(1-q);
  for(let i=0;i<n;i++)I[i]=lg(Math.min(1,(q*d[i*3]+(1-q-b)*d[i*3+1]+b*Math.min(65535,d[i*3+2]*wb))/65535));
@@ -351,7 +359,7 @@ function lightMap(s,p){const m=shrink(s,260),{w,h,d}=m,n=w*h,r=Math.max(3,Math.r
  const M=box(I),V=box(I.map(v=>v*v)),a=new Float32Array(n),c=new Float32Array(n);for(let i=0;i<n;i++){const v=V[i]-M[i]*M[i];a[i]=v/(v+.35);c[i]=M[i]*(1-a[i])}
  const a2=box(a),c2=box(c),o=new Float32Array(n*3);for(let i=0;i<n;i++){o[i*3]=a2[i];o[i*3+1]=c2[i]}return{w,h,d:o}}
 let ox=.5, oy=.5, okey=0;
-function setup(){okey++; if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=null; fit=analyse(s); pic.lmKey=''; pic.src=s; pic.prev=shrink(Math.max(s.w,s.h)<1300?fine():s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.th=shrink(pic.prev,170); pic.lk=shrink(pic.prev,230); ox=oy=.5; draw(); looks(); steps()}
+function setup(){okey++; if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=big3=null; fit=analyse(s); pic.lmKey=''; pic.src=s; pic.prev=shrink(Math.max(s.w,s.h)<1300?fine():s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.md=blurMap(s,320,1.9); pic.th=shrink(pic.prev,170); pic.lk=shrink(pic.prev,230); ox=oy=.5; draw(); looks(); steps()}
 const fine=()=>big2||=grow(pic.src);
 const big=$('big'), orig=$('orig'), bar=$('bar'), bx=big.getContext('2d');
 const STEP=[['Original','The photo you opened.'],['Plain black and white','An ordinary conversion, to compare with.'],['Red removed','Skin, lips and blood go dark. Blue eyes and sky go pale.'],['Thin negative','Recorded on Double-X film using half its range.'],['Stretched back','Full contrast again, with bigger grain and weaker blacks.'],['Color layer','A very saturated copy, mixed back in faintly.'],['Final print','Printed dark, with a color cast that shifts with brightness.']];
@@ -359,11 +367,16 @@ let held=false, queued=0, cmp=false, cx=.5, home=true, drawn='';
 function paint(c,s,x,y,w,h,st){c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);render(s.d,s.w,s.h,x,y,w,h,im.data,st);g.putImageData(im,0,0)}
 function draw(){queued||=requestAnimationFrame(()=>{queued=0; const st=held?0:view; let s=pic.prev,x=0,y=0,w=s.w,h=s.h;
  if(zoom){s=fine(); const b=$('stage').getBoundingClientRect(), q=Math.min(2,devicePixelRatio||1); w=Math.min(s.w,Math.round(b.width*q)); h=Math.min(s.h,Math.round(b.height*q)); x=Math.round((s.w-w)*ox); y=Math.round((s.h-h)*oy); big.style.width=w/q+'px'}else big.style.width='';
- paint(big,s,x,y,w,h,st); const k=[okey,zoom,x,y,w,h].join(); if(cmp&&drawn!==k){paint(orig,s,x,y,w,h,0);drawn=k} place();
+ paint(big,s,x,y,w,h,st); const k=[okey,zoom,x,y,w,h].join(); if(cmp&&drawn!==k){paint(orig,s,x,y,w,h,0);drawn=k} place(); polish();
  $('tag').textContent=cmp?'Before':view===6&&!held?(zoom?'Drag to look around':'Hold to see the original'):STEP[st][0]})}
+let pt=0,run=0; function polish(){clearTimeout(pt);run++;if(zoom||held||cmp&&home)return;pt=setTimeout(async()=>{const me=run,f=fine(),k=Math.min(1,(phone?1800:2400)/Math.max(f.w,f.h)),s=k<1?(big3||=shrink(f,phone?1800:2400)):f,b=big.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),st=view;
+ const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const g=c.getContext('2d');
+ for(let y=0;y<s.h;y+=96){const h=Math.min(96,s.h-y),im=g.createImageData(s.w,h);render(s.d,s.w,s.h,0,y,s.w,h,im.data,st);g.putImageData(im,0,y);await new Promise(r=>setTimeout(r));if(me!==run)return}
+ const w=Math.min(s.w,Math.round(b.width*q)),h=Math.round(w*s.h/s.w); const o=await createImageBitmap(c,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'}); if(me!==run)return;
+ const bw=big.offsetWidth; big.width=w;big.height=h;big.style.width=bw+'px';bx.drawImage(o,0,0);place()},220)}
 // The original sits exactly over the result and is clipped at the divider.
 function place(){orig.hidden=bar.hidden=$('aft').hidden=!cmp; if(!cmp)return; const l=big.offsetLeft,t=big.offsetTop,w=big.offsetWidth,h=big.offsetHeight; Object.assign(orig.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px',clipPath:`inset(0 ${(1-cx)*100}% 0 0)`}); Object.assign(bar.style,{left:l+w*cx+'px',top:t+'px',height:h+'px'}); bar.setAttribute('aria-valuenow',Math.round(cx*100))}
-new ResizeObserver(()=>{if(pic.src){place();if(zoom)draw()}}).observe($('stage'));
+new ResizeObserver(()=>{if(pic.src)draw()}).observe($('stage'));
 // Every look, on the photo that's open.
 let lt,tt; const lookP=n=>({...BASE,...PRE[n],...Object.fromEntries(KEEP.map(k=>[k,P[k]]))});
 function looks(){clearTimeout(lt);const all=[...document.querySelectorAll('#looks button')];let i=0;const next=()=>{const b=all[i++];if(!b)return;const was=P;P=lookP(b.dataset.p);try{const s=pic.lk;paint(b.firstChild,s,0,0,s.w,s.h,6)}finally{P=was}lt=setTimeout(next,0)};lt=setTimeout(next,60)}
