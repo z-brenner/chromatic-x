@@ -2,81 +2,154 @@
 <!-- CHROMATIC-X. Copyright (C) 2026 Zachary Brenner. AGPL-3.0-or-later, see LICENSE.txt and NOTICE.txt. -->
 <html lang="en"><head><meta charset="utf-8">
 <title>CHROMATIC-X</title>
+<meta name="description" content="Give any photo the look of red-blind black-and-white film. Free, open source, and your photo never leaves your device.">
 <meta name="claude:search" content="CHROMATIC-X is an open-source photo tool that gives a picture an orthochromatic, heavily grained film look with a trace of color. Open a JPEG or camera RAW file, view each stage from ortho mix to thin negative to final, frame it at 1.37:1, blur the background, adjust sliders and save. Dark darkroom styling with a red accent. Also: film emulation, Double-X grain simulator, photo filter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#191919;--pit:#0e0e0e;--line:#3b3b3b;--ink:#ececea;--dim:#adadaa;--red:#e5392c}
+:root{color-scheme:dark;--room:#1c1c1b;--raise:#2d2d2b;--pit:#0c0c0c;--line:#40403d;--ink:#efeeea;--dim:#b3b2ac;--red:#d9301a;--lamp:#ff5a3c}
+body.home{--room:#260502;--raise:#4a0f07;--pit:#1a0301;--line:#6b1b0f;--dim:#e9b8aa}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif}
-h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
-button,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:#2b2b2b;border:0;border-radius:4px;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-button:hover,.file:hover{background:#383838}
-button[aria-pressed=true]{background:var(--ink);color:#141414}
-.go{background:var(--red);color:#fff}.go:hover{background:#c72e22}
-:focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
-button:disabled{opacity:.45;cursor:default}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px}
-header h1{font-size:32px;flex:1 1 0}
-@media(max-width:480px){header{gap:8px}header h1{font-size:23px}header button,header .file{padding:10px 12px}}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-main{display:grid;grid-template-columns:minmax(0,1fr)}
-.view{background:var(--pit);position:sticky;top:0;z-index:2}
-.stage{position:relative;height:46vh;min-height:230px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;transition:background-color 1.2s}
+h1{font-family:"Grenze Gotisch","UnifrakturCook",serif;font-weight:600;margin:0}
+h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
+p{margin:0}a{color:inherit}
+button,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--raise);border:0;border-radius:3px;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:hover,.file:hover{filter:brightness(1.25)}
+.go{background:var(--red);color:#fff}
+.file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default;filter:none}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:76px}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px}
+.name{font:600 28px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}header .name{flex:1}
+.acts{display:flex;gap:8px}
+.view{display:contents}
+.stage{position:sticky;top:0;z-index:2;background:var(--pit);overflow:hidden;height:44vh;min-height:220px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .stage.px{cursor:grab;touch-action:none}
 #big{max-width:100%;max-height:100%;display:block}
-#tag{position:absolute;left:10px;bottom:10px;background:#000b;padding:3px 9px;border-radius:3px;font-size:14px;pointer-events:none}
-#busy{position:absolute;inset:0;display:grid;place-items:center;background:#000a;text-align:center;padding:20px}
-.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
-.strip button{flex:1 0 86px;flex-direction:column;gap:4px;padding:4px;background:none;font-size:14px;color:var(--dim);justify-content:flex-start}
-.strip canvas{width:100%;height:56px;object-fit:cover;border-radius:2px;display:block}
-.strip button[aria-pressed=true]{color:#fff;background:none}
-.strip button[aria-pressed=true] canvas{outline:3px solid var(--red)}
-@media(max-height:560px) and (max-width:899px){.view{position:static}}
-@media(min-width:900px){
- main{grid-template-columns:minmax(0,1fr) 370px;height:calc(100vh - 68px)}
- .view{display:flex;flex-direction:column;height:100%}.stage{flex:1;height:auto}
- .panel{overflow-y:auto}}
-</style>
-<header><h1>CHROMATIC-X</h1>
-<label class="file">Open photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label>
-<button id="save" class="go">Save result</button></header>
-<main>
-<section class="view" aria-label="Preview">
-<div class="stage" id="stage"><canvas id="big" role="img" aria-label="Processed photo"></canvas><div id="tag"></div><div id="busy" role="status" hidden></div></div>
-<div class="strip" id="strip"></div>
-</section>
-<style>
-.panel{padding:16px 16px 40px}
-.panel p{margin:0;color:var(--dim);font-size:15px}
-.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto}
-#msg{color:var(--ink);padding-bottom:14px}
-fieldset{border:0;border-top:1px solid var(--line);margin:20px 0 0;padding:16px 0 0}
-fieldset h2{font-size:24px;margin-bottom:4px}
+#orig{position:absolute;pointer-events:none}
+#bar{position:absolute;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none}
+#bar::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff}
+#bar::after{content:"";position:absolute;left:4px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23111' stroke-width='2.4'%3E%3Cpath d='M14 11l-7 7 7 7M22 11l7 7-7 7'/%3E%3C/svg%3E")}
+#bar:focus-visible{outline:none}#bar:focus-visible::after{outline:3px solid var(--lamp);outline-offset:2px}
+.lab{position:absolute;bottom:10px;background:#000c;color:#fff;padding:3px 9px;border-radius:2px;font-size:14px;pointer-events:none}
+#tag{left:10px}#aft{right:10px}
+#busy,#drop{position:absolute;inset:0;display:grid;place-items:center;background:#1d0301e0;color:#ffd9cf;text-align:center;padding:20px;z-index:3}
+#drop{position:fixed;font-size:26px;z-index:9;box-shadow:inset 0 0 0 6px var(--lamp);pointer-events:none}
+/* A new photo comes up like a print in the tray, under the safelight. */
+#lamp{position:absolute;inset:0;background:#ff2b10;mix-blend-mode:multiply;opacity:0;pointer-events:none}
+.dev #big{animation:tray 1.9s cubic-bezier(.4,0,.3,1)}.dev #lamp{animation:lamp 2.3s ease-in}
+@keyframes tray{from{filter:contrast(.03) brightness(1.9)}60%{filter:contrast(.7) brightness(1.25)}to{filter:none}}
+@keyframes lamp{0%,72%{opacity:1}to{opacity:0}}
+
+.tools{background:var(--pit);display:flex;gap:6px;padding:8px 10px}
+.tools button{flex:1;padding:8px 6px;font-size:15px}
+.tools button[aria-pressed=true]{background:var(--ink);color:#161615}
+.film{overflow-x:auto;background:#050505;scrollbar-width:none}
+.film::-webkit-scrollbar{display:none}
+#looks{display:flex;gap:7px;width:max-content;min-width:100%;padding:17px 10px;background:linear-gradient(#050505,#050505) 0 14px/100% calc(100% - 28px) no-repeat,repeating-linear-gradient(90deg,#050505 0 7px,#5b5b57 7px 17px);background-clip:border-box;border:solid #050505;border-width:4px 0}
+#looks button{flex:1 0 100px;flex-direction:column;gap:5px;padding:0 0 3px;background:none;font-size:15px;color:#b3b2ac;border-radius:2px}
+#looks canvas{width:100%;height:66px;object-fit:cover;object-position:50% 35%;display:block;background:#181817}
+#looks button[aria-pressed=true]{color:#fff}
+#looks button[aria-pressed=true] canvas{outline:3px solid var(--lamp)}
+
+.panel{padding:16px}
+#msg{font-size:15px;color:var(--dim)}
 .s{display:grid;grid-template-columns:1fr auto;margin-top:12px;font-weight:500}
-.s output{font-variant-numeric:tabular-nums;color:var(--dim)}
-.s input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--red)}
-details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;min-height:32px;font-weight:600}
-details p{margin-top:8px}
-#saved img{max-width:100%;margin-top:10px}
-</style>
-<section class="panel" aria-label="Controls">
-<p id="msg" role="status">This is a sample drawing. Open a photo to replace it. Your photo is processed on this device and is never uploaded.</p>
-<div class="row" id="presets"></div>
-<div class="row" style="margin-top:8px"><button id="zoom" aria-pressed="false">Actual pixels</button><button id="crop" aria-pressed="false">Crop to 1.37:1</button><button id="reset">Reset</button></div>
-<div id="saved"></div>
-<div id="ctl"></div>
-<details><summary>What is documented and what is a guess</summary>
-<p>From the cinematographer's interviews: red removed completely, equal green and blue in daylight, green only for firelight, about half the usual tonal scale on the Double-X negative, color at 250% saturation mixed in at 8%.</p>
-<p>From Kodak's Double-X data sheet: contrast (gamma 0.66) and grain (rms 14), then corrected to match the stills. Estimated by eye: the film's toe, fog, lens glow, vignette, the moonlight mix, background blur and the blend method. Tone, color cast and grain were measured from eleven released stills: daylight, dusk, interior, firelight and moonlight. Those are compressed web images, and Low sun has no matching still. This simulates the film-out. It is not a measured profile of Kodak Double-X.</p>
-<p>RAW files are decoded with <a style="color:inherit" href="https://github.com/ybouane/flashraw">FlashRaw</a>, up to 4,096 pixels on the long side. Small photos are enlarged before grain is added. If a camera isn't supported, the full-size preview stored inside the RAW file is used and you'll see a note.</p></details>
-<details><summary>Open source</summary><p>CHROMATIC-X is free software under the GNU Affero GPL, version 3 or later, with no warranty. The source is at <a style="color:inherit" href="https://github.com/z-brenner/chromatic-x">github.com/z-brenner/chromatic-x</a>. Read the <a style="color:inherit" href="LICENSE.txt">license</a> and the <a style="color:inherit" href="NOTICE.txt">credits for the parts it uses</a>. It isn't affiliated with Kodak or the makers of the film.</p></details>
-</section></main>
+.s output{font-variant-numeric:tabular-nums;color:var(--dim);font-weight:400}
+.s input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--lamp);touch-action:pan-y}
+.hint{font-size:15px;color:var(--dim);margin-top:10px}
+.panel>button{width:100%;margin-top:16px}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
+details+details{margin-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}
+details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+details p{font-size:15px;color:var(--dim);margin:2px 0 10px}
+fieldset{border:0;margin:14px 0 22px;padding:0}
+#steps{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+#steps button{width:100%;display:grid;grid-template-columns:84px 1fr;gap:12px;text-align:left;padding:6px;background:none;align-items:center;justify-content:stretch}
+#steps button[aria-pressed=true]{background:var(--raise)}
+#steps canvas{width:84px;height:58px;object-fit:cover;display:block;background:#111}
+#steps span{font-weight:400;font-size:14px;line-height:1.35;color:var(--dim);display:block;margin-top:2px}
+#saved{display:grid;gap:10px}#saved>*{margin-top:12px}#saved img{max-width:100%}
+
+/* start screen */
+#hello{display:none}
+body.home .view{display:block;position:relative}
+body.home .app{display:block;height:100%;padding:0}
+body.home header,body.home .tools,body.home .film,body.home .panel{display:none}
+body.home .view,body.home .stage{height:100%}
+body.home #big{width:100%;height:100%;object-fit:cover}
+body.home #orig{object-fit:cover}
+body.home .lab{bottom:auto;top:16px}body.home #tag{right:auto}
+body.home #bar::after{top:32%}
+body.home #hello{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;padding:150px 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(#26050200,#260502e8 120px,#260502 60%);pointer-events:none}
+#hello>*{pointer-events:auto;max-width:560px}
+#hello .name{font-size:26px;color:var(--lamp)}
+#hello h1{font-size:clamp(46px,13vw,92px);line-height:.92;margin:2px 0 12px;max-width:9em}
+#hello p{font-size:18px;line-height:1.45;color:#f6d8cf}
+#hello .go{font-size:19px;min-height:56px;padding:12px 28px;margin:18px 0 16px}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;color:#f0c6ba}
+.try button{padding:4px 12px 4px 4px;background:#4a0f07}.try img,.try canvas{width:48px;height:38px;object-fit:cover;border-radius:2px;display:block}
+.wide{display:none}
+@media(max-width:899px){
+ body.home .stage{height:56%}body.home #hello{padding-top:90px;background:linear-gradient(#26050200,#260502 80px)}body.home #bar::after{top:44%}
+ .acts{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:var(--room);border-top:1px solid var(--line)}
+ .acts>*{flex:1;min-height:50px}}
+@media(max-height:560px) and (max-width:899px){.stage{position:relative}}
+@media(min-width:900px){
+ .wide{display:inline}
+ .app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px;height:100%;padding:0}
+ header{grid-column:1/-1;padding:8px 20px}.name{font-size:32px}
+ .view{display:flex;flex-direction:column;background:var(--pit)}.stage{position:relative;flex:1;height:auto;min-height:0}
+ .tools{justify-content:center}.tools button{flex:0 1 auto;padding:8px 18px}
+ #looks canvas{height:80px}
+ .panel{overflow-y:auto;padding:14px 20px 30px}
+ body.home .stage{padding-left:42%}
+ body.home #hello{right:auto;top:0;width:52%;padding:0 10% 0 56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#260502 80%,#26050200)}
+ #hello h1{font-size:clamp(56px,6.6vw,112px)}
+ body.home #tag{left:calc(42% + 90px)}
+ body.home #bar::after{top:78%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="home">
+<div class="app">
+<header><div class="name" id="brand">CHROMATIC-X</div>
+<div class="acts"><button data-open>Open photo</button><button id="save" class="go">Save photo</button></div></header>
+<section class="view" aria-label="Photo">
+<div class="stage" id="stage"><canvas id="big" role="img" aria-label="Your photo with the film look"></canvas><canvas id="orig" aria-hidden="true" hidden></canvas><div id="lamp"></div>
+<div id="bar" role="slider" tabindex="0" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+<div id="tag" class="lab"></div><div id="aft" class="lab" hidden>After</div><div id="busy" role="status" hidden></div></div>
+<div class="tools"><button id="cmp" aria-pressed="false">Compare</button><button id="zoom" aria-pressed="false">Zoom</button><button id="crop" aria-pressed="false">Crop</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+<div class="film"><div id="looks" role="group" aria-label="Looks"></div></div>
+<div id="hello">
+<div class="name">CHROMATIC-X</div>
+<h1>Film that can’t see red</h1>
+<p>Turn any photo into a still from a dark old film. It’s free, and your photo never leaves your device.</p>
+<label class="file go">Choose a photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label>
+<div class="try"><span>Or try one:</span><button data-try="cat"><img src="sample-cat.jpg" alt="">Cat</button><button data-try="coffee"><img src="sample-coffee.jpg" alt="">Coffee</button><button data-try=""><canvas id="dr"></canvas>Drawing</button></div>
+<p class="wide" style="font-size:16px;margin-top:14px">You can also drop a photo anywhere on this page, or paste one. Camera RAW files work too.</p>
+</div>
+</section>
+<section class="panel" aria-label="Adjustments">
+<p id="msg" role="status"></p><div id="saved"></div>
+<div id="main"></div>
+<p class="hint wide">Double-click a slider to put it back.</p>
+<button id="pair">Save before and after</button>
+<details><summary>Fine controls</summary><div id="ctl"></div></details>
+<details id="how"><summary>See how it’s made</summary><p>Each step of the process, on your photo. Pick one to view it.</p><ol id="steps"></ol></details>
+<details><summary>About the look</summary>
+<p>It follows the process cinematographer Jarin Blaschke described for Robert Eggers’ film <i>Werwulf</i>: red removed completely, equal green and blue in daylight, green only for firelight, about half the usual tonal scale on the Double-X negative, and color at 250% saturation mixed in at 8%.</p>
+<p>Contrast and grain strength start from Kodak’s Double-X data sheet and are corrected to match eleven released stills, which also set the tone and color cast. Those are compressed web images, and Low sun has no matching still. The film’s toe, fog, lens glow, vignette, moonlight mix, blend method and automatic adjustments are estimates. This is a simulation, not a measured film profile.</p>
+<p>The grain pattern is adapted from <a href="https://github.com/kjerk/silvergrain">SilverGrain</a>. RAW files are decoded with <a href="https://github.com/ybouane/flashraw">FlashRaw</a>. If a camera isn’t supported, the preview stored in the file is used and you’ll see a note.</p>
+<p>CHROMATIC-X is free software under the GNU Affero GPL, version 3 or later, with no warranty. Get the <a href="https://github.com/z-brenner/chromatic-x">source code</a>, or read the <a href="LICENSE.txt">license</a> and <a href="NOTICE.txt">credits</a>. It isn’t affiliated with Kodak or the makers of the film.</p></details>
+</section></div>
+<div id="drop" hidden>Drop your photo to develop it</div>
 <script>
 {
 const $=i=>document.getElementById(i), clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -92,7 +165,7 @@ const S=[
  {k:'auto',n:'Neutralize and expose',a:0,b:100,s:1,f:v=>v+'%'},
  {k:'dodge',n:'Dodge and burn',a:0,b:200,s:5,f:v=>v+'%'},
  {h:'Ortho mix',d:'Red light is discarded. Skin, lips and blood darken; blue eyes and sky brighten.'},
- {k:'exp',n:'Exposure',a:-3,b:3,s:.05,f:v=>(v>0?'+':'')+v.toFixed(2)+' stops'},
+ {k:'exp',m:0,n:'Brightness',a:-3,b:3,s:.05,f:v=>(v>0?'+':'')+v.toFixed(2)},
  {k:'blue',n:'Green to blue balance',a:0,b:100,s:1,f:v=>(100-v)+' / '+v},
  {k:'red',n:'Red let back in',a:0,b:60,s:1,f:v=>v+'%'},
  {k:'con',n:'Contrast before film',a:60,b:180,s:1,f:v=>v+'%'},
@@ -100,25 +173,25 @@ const S=[
  {h:'Double-X film-out',d:'Recorded thin, then stretched back. Less scale means more grain and weaker blacks.'},
  {k:'scale',n:'Tonal scale used',a:20,b:100,s:1,f:v=>v+'%'},
  {k:'expand',n:'Expansion afterwards',a:50,b:130,s:1,f:v=>v+'%'},
- {k:'grain',n:'Grain strength',a:0,b:250,s:1,f:v=>v+'%'},
+ {k:'grain',m:1,n:'Grain',a:0,b:250,s:1,f:v=>v+'%'},
  {k:'size',n:'Grain size',a:50,b:250,s:1,f:v=>v+'%'},
  {k:'fog',n:'Base fog',a:0,b:100,s:1,f:v=>v},
  {k:'mid',n:'Midtone steepness',a:0,b:100,s:1,f:v=>v},
  {h:'Color layer',d:'An oversaturated copy, mixed in faintly so the film texture stays dominant.'},
  {k:'sat',n:'Layer saturation',a:0,b:400,s:5,f:v=>v+'%'},
- {k:'mix',n:'Amount mixed in',a:0,b:40,s:1,f:v=>v+'%'},
+ {k:'mix',m:2,n:'Color',a:0,b:40,s:1,f:v=>v+'%'},
  {k:'tame',n:'Tame strong colors',a:0,b:100,s:1,f:v=>v},
- {h:'Vintage lens',d:'Bright areas bleed into dark ones, and the corners go soft and dim. Background blur is for photos of people. It loads a 21 MB cutout model once, and runs on this device.'},
+ {h:'Vintage lens',d:'Bright areas bleed into dark ones, and the corners go soft and dim.'},
  {k:'glow',n:'Glow',a:0,b:100,s:1,f:v=>v},
  {k:'soft',n:'Softness',a:0,b:100,s:1,f:v=>v},
- {k:'dof',n:'Background blur',a:0,b:100,s:1,f:v=>v},
+ {k:'dof',m:4,n:'Blur behind a person',a:0,b:100,s:1,f:v=>v},
  {k:'vig',n:'Vignette',a:0,b:100,s:1,f:v=>v},
  {h:'Final print',d:'The finished film is printed dark, so even white sky lands at gray.'},
  {k:'dens',n:'Print density',a:0,b:100,s:1,f:v=>v},
- {k:'tint',n:'Cold to amber',a:-100,b:100,s:1,f:v=>v<0?'cold '+-v:v>0?'amber '+v:'neutral'},
+ {k:'tint',m:3,n:'Cold to warm',a:-100,b:100,s:1,f:v=>v<0?'cold '+-v:v>0?'warm '+v:'neutral'},
  {k:'hue',n:'Cold hue, green to blue',a:0,b:100,s:1,f:v=>v},
  {k:'blow',n:'Blown-out light sources',a:0,b:100,s:1,f:v=>v},
- {h:'Film frame',d:'Used when the 1.37:1 crop is on.'},
+ {h:'Film frame',d:'The 1.37:1 frame that Crop uses.'},
  {k:'fz',n:'Frame size',a:35,b:100,s:1,f:v=>v+'%'},
  {k:'fx',n:'Left to right',a:0,b:100,s:1,f:v=>v},
  {k:'fy',n:'Top to bottom',a:0,b:100,s:1,f:v=>v}];
@@ -277,35 +350,57 @@ function lightMap(s,p){const m=shrink(s,260),{w,h,d}=m,n=w*h,r=Math.max(3,Math.r
  const box=a=>{for(let v=0;v<2;v++){const o=new Float32Array(n),A=v?w:h,B=v?h:w,st=v?w:1;for(let l=0;l<A;l++){const f=v?l:l*w;let t=0,c=0;for(let i=0;i<=r&&i<B;i++){t+=a[f+i*st];c++}for(let i=0;i<B;i++){o[f+i*st]=t/c;if(i+r+1<B){t+=a[f+(i+r+1)*st];c++}if(i-r>=0){t-=a[f+(i-r)*st];c--}}}a=o}return a};
  const M=box(I),V=box(I.map(v=>v*v)),a=new Float32Array(n),c=new Float32Array(n);for(let i=0;i<n;i++){const v=V[i]-M[i]*M[i];a[i]=v/(v+.35);c[i]=M[i]*(1-a[i])}
  const a2=box(a),c2=box(c),o=new Float32Array(n*3);for(let i=0;i<n;i++){o[i*3]=a2[i];o[i*3+1]=c2[i]}return{w,h,d:o}}
-let ox=.5, oy=.5;
-function setup(){if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=null; fit=analyse(s); pic.lmKey=''; pic.src=s; pic.prev=shrink(s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.th=shrink(pic.prev,170); ox=oy=.5; draw(); thumbs()}
+let ox=.5, oy=.5, okey=0;
+function setup(){okey++; if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=null; fit=analyse(s); pic.lmKey=''; pic.src=s; pic.prev=shrink(Math.max(s.w,s.h)<1300?fine():s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.th=shrink(pic.prev,170); pic.lk=shrink(pic.prev,230); ox=oy=.5; draw(); looks(); steps()}
 const fine=()=>big2||=grow(pic.src);
-const big=$('big'), bx=big.getContext('2d'), NAMES=['Original','Plain B&W','Ortho','Thin negative','Expanded','Color layer','Final'];
-let held=false, queued=0;
+const big=$('big'), orig=$('orig'), bar=$('bar'), bx=big.getContext('2d');
+const STEP=[['Original','The photo you opened.'],['Plain black and white','An ordinary conversion, to compare with.'],['Red removed','Skin, lips and blood go dark. Blue eyes and sky go pale.'],['Thin negative','Recorded on Double-X film using half its range.'],['Stretched back','Full contrast again, with bigger grain and weaker blacks.'],['Color layer','A very saturated copy, mixed back in faintly.'],['Final print','Printed dark, with a color cast that shifts with brightness.']];
+let held=false, queued=0, cmp=false, cx=.5, home=true, drawn='';
+function paint(c,s,x,y,w,h,st){c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);render(s.d,s.w,s.h,x,y,w,h,im.data,st);g.putImageData(im,0,0)}
 function draw(){queued||=requestAnimationFrame(()=>{queued=0; const st=held?0:view; let s=pic.prev,x=0,y=0,w=s.w,h=s.h;
  if(zoom){s=fine(); const b=$('stage').getBoundingClientRect(), q=Math.min(2,devicePixelRatio||1); w=Math.min(s.w,Math.round(b.width*q)); h=Math.min(s.h,Math.round(b.height*q)); x=Math.round((s.w-w)*ox); y=Math.round((s.h-h)*oy); big.style.width=w/q+'px'}else big.style.width='';
- big.width=w;big.height=h; const im=bx.createImageData(w,h); render(s.d,s.w,s.h,x,y,w,h,im.data,st); bx.putImageData(im,0,0);
- $('tag').textContent=NAMES[st]+(zoom?', drag to pan':st===6?', hold to see original':'')})}
-let tt; function thumbs(){clearTimeout(tt);tt=setTimeout(()=>{const s=pic.th;document.querySelectorAll('#strip canvas').forEach((c,i)=>{c.width=s.w;c.height=s.h;const g=c.getContext('2d'),im=g.createImageData(s.w,s.h);render(s.d,s.w,s.h,0,0,s.w,s.h,im.data,i);g.putImageData(im,0,0)})},140)}
+ paint(big,s,x,y,w,h,st); const k=[okey,zoom,x,y,w,h].join(); if(cmp&&drawn!==k){paint(orig,s,x,y,w,h,0);drawn=k} place();
+ $('tag').textContent=cmp?'Before':view===6&&!held?(zoom?'Drag to look around':'Hold to see the original'):STEP[st][0]})}
+// The original sits exactly over the result and is clipped at the divider.
+function place(){orig.hidden=bar.hidden=$('aft').hidden=!cmp; if(!cmp)return; const l=big.offsetLeft,t=big.offsetTop,w=big.offsetWidth,h=big.offsetHeight; Object.assign(orig.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px',clipPath:`inset(0 ${(1-cx)*100}% 0 0)`}); Object.assign(bar.style,{left:l+w*cx+'px',top:t+'px',height:h+'px'}); bar.setAttribute('aria-valuenow',Math.round(cx*100))}
+new ResizeObserver(()=>{if(pic.src){place();if(zoom)draw()}}).observe($('stage'));
+// Every look, on the photo that's open.
+let lt,tt; const lookP=n=>({...BASE,...PRE[n],...Object.fromEntries(KEEP.map(k=>[k,P[k]]))});
+function looks(){clearTimeout(lt);const all=[...document.querySelectorAll('#looks button')];let i=0;const next=()=>{const b=all[i++];if(!b)return;const was=P;P=lookP(b.dataset.p);try{const s=pic.lk;paint(b.firstChild,s,0,0,s.w,s.h,6)}finally{P=was}lt=setTimeout(next,0)};lt=setTimeout(next,60)}
+function steps(){clearTimeout(tt);if($('how').open)tt=setTimeout(()=>{const s=pic.lk;document.querySelectorAll('#steps canvas').forEach((c,i)=>paint(c,s,0,0,s.w,s.h,i))},160)}
+$('how').ontoggle=()=>{if($('how').open)steps();else if(view!==6){view=6;sync();draw()}};
 // ---------- controls ----------
-$('strip').innerHTML=NAMES.map((n,i)=>`<button data-v="${i}"><canvas></canvas>${n.replace('&','&amp;')}</button>`).join('');
-$('presets').innerHTML=Object.keys(PRE).map(n=>`<button data-p="${n}">${n}</button>`).join('');
-{let h='';for(const s of S)h+=s.h?`${h?'</fieldset>':''}<fieldset><h2>${s.h}</h2><p>${s.d}</p>`:`<label class="s" for="i-${s.k}">${s.n}<output id="o-${s.k}"></output><input id="i-${s.k}" type="range" min="${s.a}" max="${s.b}" step="${s.s}"></label>`;$('ctl').innerHTML=h+'</fieldset>'}
+$('steps').innerHTML=STEP.map(([n,d],i)=>`<li><button data-v="${i}"><canvas></canvas><div>${n}<span>${d}</span></div></button></li>`).join('');
+$('looks').innerHTML=Object.keys(PRE).map(n=>`<button data-p="${n}"><canvas></canvas><span>${n}</span></button>`).join('');
+{const row=s=>`<label class="s" for="i-${s.k}">${s.n}<output id="o-${s.k}"></output><input id="i-${s.k}" type="range" min="${s.a}" max="${s.b}" step="${s.s}"></label>`;
+ $('main').innerHTML=S.filter(s=>'m' in s).sort((a,b)=>a.m-b.m).map(row).join('');
+ let h='';for(const s of S)if(s.h)h+=`${h?'</fieldset>':''}<fieldset><h2>${s.h}</h2><p>${s.d}</p>`;else if(!('m' in s))h+=row(s);$('ctl').innerHTML=h+'</fieldset>'}
+const edited=()=>{const o=lookP(pre||'Daylight');return Object.keys(BASE).some(k=>!FR.includes(k)&&k!=='dof'&&P[k]!==o[k])};
 function sync(){for(const s of S)if(s.k){$('i-'+s.k).value=P[s.k];$('o-'+s.k).textContent=s.f(P[s.k])}
- document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pre)); document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===view));
- $('zoom').setAttribute('aria-pressed',zoom);$('crop').setAttribute('aria-pressed',crop);$('stage').classList.toggle('px',zoom)}
-for(const s of S)if(s.k)$('i-'+s.k).addEventListener('input',e=>{P[s.k]=+e.target.value;if(KEEP.includes(s.k)){if(s.k!=='dof')crop=true;sync();keep();clearTimeout(ft);ft=setTimeout(setup,s.k==='dof'?260:60);return} pre='';sync();keep();draw();thumbs()});
-let ft;
-$('presets').onclick=e=>{const n=e.target.dataset.p;if(!n)return;{const o=Object.fromEntries(KEEP.map(k=>[k,P[k]]));P={...BASE,...PRE[n],...o}}pre=n;sync();keep();draw();thumbs()};
-$('reset').onclick=()=>{P={...BASE};pre='Daylight';crop=false;sync();keep();setup()};
-$('strip').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.v;sync();draw()}};
+ const e=edited(); document.querySelectorAll('[data-p]').forEach(b=>{const on=b.dataset.p===pre;b.setAttribute('aria-pressed',on)}); document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===view));
+ $('zoom').setAttribute('aria-pressed',zoom);$('crop').setAttribute('aria-pressed',crop);$('cmp').setAttribute('aria-pressed',cmp);$('stage').classList.toggle('px',zoom);$('undo').disabled=past.length<2;$('reset').disabled=!e&&!crop&&!P.dof}
+// Undo keeps one entry for each finished change.
+let past=[]; const mark=()=>{const j=JSON.stringify(state());if(past.at(-1)!==j){past.push(j);if(past.length>60)past.shift()}sync()};
+function undo(){if(past.length<2)return;const a=past.pop(),o=JSON.parse(past.at(-1)),b=JSON.parse(a);P={...o.P};pre=o.pre;crop=o.crop;sync();keep();if(o.crop!==b.crop||KEEP.some(k=>o.P[k]!==b.P[k]))setup();else draw();steps()}
+let ft; function set(k,v){P[k]=v;if(KEEP.includes(k)){if(k!=='dof')crop=true;clearTimeout(ft);ft=setTimeout(setup,k==='dof'?260:60)}else{draw();steps()}sync();keep()}
+for(const s of S)if(s.k){const e=$('i-'+s.k);e.oninput=()=>set(s.k,+e.value);e.onchange=mark;e.ondblclick=()=>{set(s.k,lookP(pre||'Daylight')[s.k]);if(KEEP.includes(s.k))set(s.k,BASE[s.k]);mark()}}
+function look(n){P=lookP(n);pre=n;view=6;keep();mark();draw();steps()}
+$('looks').onclick=e=>{const b=e.target.closest('button');if(b)look(b.dataset.p)};
+$('undo').onclick=undo;
+$('reset').onclick=()=>{const re=crop||P.dof>0;P={...BASE,...PRE[pre]};view=6;crop=false;keep();mark();re?setup():draw();steps()};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.v;cmp=false;sync();draw()}};
 $('zoom').onclick=()=>{zoom=!zoom;sync();draw()};
-$('crop').onclick=()=>{crop=!crop;sync();keep();setup()};
-{const st=$('stage');let d=null,t; st.onpointerdown=e=>{if(zoom){d=[e.clientX,e.clientY,ox,oy];st.setPointerCapture(e.pointerId)}else{t=setTimeout(()=>{held=true;draw()},180)}};
- st.onpointermove=e=>{if(!d)return;const q=Math.min(2,devicePixelRatio||1),s=fine();ox=clamp(d[2]-(e.clientX-d[0])*q/Math.max(1,s.w-big.width),0,1);oy=clamp(d[3]-(e.clientY-d[1])*q/Math.max(1,s.h-big.height),0,1);draw()};
- st.onpointercancel=()=>{d=null;clearTimeout(t);if(held){held=false;draw()}};
+$('crop').onclick=()=>{crop=!crop;keep();mark();setup()};
+$('cmp').onclick=()=>{cmp=!cmp;view=6;cx=.5;sync();draw()};
+addEventListener('keydown',e=>{if(home)return;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();return undo()} if(e.metaKey||e.ctrlKey||e.altKey)return;const n=Object.keys(PRE)[+e.key-1];if(n)look(n);else if(e.key==='c')$('cmp').click();else if(e.key==='z')$('zoom').click()});
+bar.onkeydown=e=>{const d={ArrowLeft:-.02,ArrowRight:.02,Home:-1,End:1}[e.key];if(d){e.preventDefault();cx=clamp(cx+d,0,1);place()}};
+{const st=$('stage');let d=null,t,wipe=false; const to=e=>{const b=big.getBoundingClientRect();cx=clamp((e.clientX-b.left)/b.width,0,1);place()};
+ st.onpointerdown=e=>{sweep=0; if(cmp&&(!zoom||e.target===bar)){wipe=true;st.setPointerCapture(e.pointerId);to(e)}else if(zoom){d=[e.clientX,e.clientY,ox,oy];st.setPointerCapture(e.pointerId)}else if(view===6)t=setTimeout(()=>{held=true;draw()},180)};
+ st.onpointermove=e=>{if(wipe)return to(e);if(!d)return;const q=Math.min(2,devicePixelRatio||1),s=fine();ox=clamp(d[2]-(e.clientX-d[0])*q/Math.max(1,s.w-big.width),0,1);oy=clamp(d[3]-(e.clientY-d[1])*q/Math.max(1,s.h-big.height),0,1);draw()};
+ st.onpointercancel=()=>{d=null;wipe=false;clearTimeout(t);if(held){held=false;draw()}};
  st.onpointerup=st.onpointercancel; st.oncontextmenu=e=>e.preventDefault()}
-addEventListener('resize',()=>{if(zoom)draw()});
+// The start screen wipes from the original to the result once, to show what the app does.
+let sweep=0; function hello(){cmp=true;const to=.5;cx=to;sync();draw(); if(matchMedia('(prefers-reduced-motion:reduce)').matches)return; const id=sweep=performance.now(); const go=t=>{if(sweep!==id||!home)return;const q=clamp((t-id-500)/2200,0,1);cx=1-(1-to)*(1-(1-q)**3);place();if(q<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
 // ---------- loading ----------
 const busy=t=>{$('busy').hidden=!t;$('busy').textContent=t||''}, say=t=>$('msg').textContent=t, tick=()=>new Promise(r=>setTimeout(r,30));
 async function fromBlob(b){const im=await createImageBitmap(b), k=Math.min(1,MAX/Math.max(im.width,im.height)), w=Math.round(im.width*k),h=Math.round(im.height*k);
@@ -321,27 +416,36 @@ async function embedded(buf){const u=new Uint8Array(buf),v=[];
  for(let i=0;i<u.length-3;i++){if(u[i]!==255||u[i+1]!==216||u[i+2]!==255)continue; let p=i+2;
   while(p<u.length-9&&u[p]===255){const m=u[p+1],l=u[p+2]<<8|u[p+3]; if(m>=192&&m<=194){v.push([(u[p+5]<<8|u[p+6])*(u[p+7]<<8|u[p+8]),i]);break} if(m===195||m===218||l<2)break; p+=2+l}}
  v.sort((a,b)=>b[0]-a[0]); for(const[,i]of v.slice(0,4))try{return await fromBlob(new Blob([u.subarray(i)],{type:'image/jpeg'}))}catch{} throw Error('no preview')}
+// Leaves the start screen and develops the photo.
+function enter(){home=false;sweep=0;document.body.classList.remove('home');view=6;cmp=zoom=false;past=[];mark();setup();const c=$('stage').classList;c.remove('dev');void $('stage').offsetWidth;c.add('dev');setTimeout(()=>c.remove('dev'),2400);scrollTo(0,0)}
 async function open(f){if(!f)return; const ext=(f.name.split('.').pop()||'').toLowerCase(), web=/^(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/.test(ext)||/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(f.type);
  busy(web?'Opening photo':'Developing RAW file'); $('saved').textContent=''; await tick();
  try{let s,note='';
   if(web)s=await fromBlob(f); else{const buf=await f.arrayBuffer(); try{const o=await decodeRaw(buf);s=fromRaw(o);note=(o.camera?o.camera+' RAW':'RAW')+' decoded at 16 bits. '}
    catch(e){console.warn('RAW decode failed:',e.message); s=await embedded(buf);note="Couldn't decode this camera's RAW data, so this uses the preview stored inside the file. "}}
-  full=s;near=dofPic=null;dofKey='';name=f.name.replace(/\.[^.]+$/,'')||'photo';view=6;sync();setup(); say(`${f.name}: ${s.w} × ${s.h}. ${note}Processed on this device, not uploaded.`)}
- catch(e){console.warn(e);say(/hei[cf]/.test(ext)?"This browser can't read HEIC. Export the photo as JPEG, or open this page in Safari.":"Couldn't open that file. Try a JPEG, PNG or DNG.")}
+  full=s;near=dofPic=null;dofKey='';name=f.name.replace(/\.[^.]+$/,'')||'photo';enter(); say(`${f.name}, ${s.w} × ${s.h}. ${note}It stays on this device.`)}
+ catch(e){console.warn(e);fail(/hei[cf]/.test(ext)?"This browser can't read HEIC. Export the photo as JPEG, or open this page in Safari.":"Couldn't open that file. Try a JPEG, PNG or DNG.");return}
  busy('')}
+const fail=t=>{say(t);if(home){busy(t);setTimeout(()=>busy(''),5000)}else busy('')};
 $('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();open(e.dataTransfer.files[0])});
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>$('file').click());
+document.querySelectorAll('[data-try]').forEach(b=>b.onclick=async()=>{const n=b.dataset.try;if(!n){name='drawing';full=sample();near=dofPic=null;enter();return say('This is the sample drawing. Open a photo of your own when you’re ready.')}
+ try{const q=await fetch('sample-'+n+'.jpg');if(!q.ok)throw 0;open(new File([await q.blob()],n+'.jpg',{type:'image/jpeg'}))}catch{fail("Couldn't load that sample. Choose a photo of your own instead.")}});
+let over=0; addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false;clearTimeout(over);over=setTimeout(()=>$('drop').hidden=true,200)});addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;open(e.dataTransfer.files[0])});
 addEventListener('paste',e=>{const f=e.clipboardData?.files[0];if(f)open(f)});
 // ---------- saving ----------
 let dl=null; window.claude?.use?.('downloads').then(d=>dl=d,()=>{});
-$('save').onclick=async()=>{const b=$('save');b.disabled=true;busy('Rendering full size');await tick();
- try{const s=fine(),c=document.createElement('canvas');c.width=s.w;c.height=s.h;const g=c.getContext('2d');
-  for(let y=0;y<s.h;y+=256){const h=Math.min(256,s.h-y),im=g.createImageData(s.w,h);render(s.d,s.w,s.h,0,y,s.w,h,im.data,6);g.putImageData(im,0,y);busy('Rendering full size, '+Math.round((y+h)/s.h*100)+'%');await new Promise(r=>setTimeout(r))}
-  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); if(!bl)throw Error('encode');
-  let ok=false; if(dl)try{await dl.save({filename:name+'-chromatic-x.jpg',data:bl});ok=true;say('Saved '+name+'-chromatic-x.jpg at '+s.w+' × '+s.h+'.')}catch(e){console.warn(e)}
-  if(!ok&&!window.claude&&self===top){const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=name+'-chromatic-x.jpg';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000);ok=true;say('Saved '+l.download+' at '+s.w+' × '+s.h+'.')}
-  if(!ok){const im=new Image();im.alt='Finished photo';im.src=URL.createObjectURL(bl);$('saved').replaceChildren(im);say('Nothing was downloaded. The finished photo is below: press and hold it, or right-click, to save it.')}
- }catch(e){console.warn(e);say("Couldn't render at full size on this device. Try a smaller photo.")} busy('');b.disabled=false};
+async function full6(s){const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const g=c.getContext('2d');
+ for(let y=0;y<s.h;y+=256){const h=Math.min(256,s.h-y),im=g.createImageData(s.w,h);render(s.d,s.w,s.h,0,y,s.w,h,im.data,6);g.putImageData(im,0,y);busy('Printing, '+Math.round((y+h)/s.h*100)+'%');await new Promise(r=>setTimeout(r))} return c}
+async function deliver(c,file){const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); if(!bl)throw Error('encode'); const box=$('saved'), at=`${c.width} × ${c.height}`; box.textContent='';
+ let ok=false; if(dl)try{await dl.save({filename:file,data:bl});ok=true}catch(e){console.warn(e)}
+ if(!ok&&!window.claude&&self===top){const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=file;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000);ok=true}
+ if(ok)say(`Saved ${file}, ${at}.`);else{const im=new Image();im.alt='Finished photo';im.src=URL.createObjectURL(bl);box.append(im);say('Nothing was downloaded. The finished photo is below: press and hold it, or right-click, to save it.')}
+ // Phones: the share sheet can put the photo straight into the camera roll.
+ const f=new File([bl],file,{type:'image/jpeg'}); if(phone&&navigator.canShare?.({files:[f]})){const b=document.createElement('button');b.textContent='Share, or save to Photos';b.onclick=()=>navigator.share({files:[f]}).catch(()=>{});box.prepend(b)}}
+const job=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;busy('Printing');await tick();try{await fn()}catch(e){console.warn(e);say("Couldn't render this on your device. Try a smaller photo.")} busy('');b.disabled=false};
+job('save',async()=>deliver(await full6(fine()),name+'-chromatic-x.jpg'));
+job('pair',async()=>{const s=shrink(fine(),1800),a=await full6(s),o=document.createElement('canvas');paint(o,s,0,0,s.w,s.h,0); const wide=s.w>s.h,gap=Math.round(Math.max(s.w,s.h)*.012),c=document.createElement('canvas');c.width=wide?s.w:s.w*2+gap;c.height=wide?s.h*2+gap:s.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(o,0,0);g.drawImage(a,wide?0:s.w+gap,wide?s.h+gap:0);await deliver(c,name+'-before-after.jpg')});
 // ---------- sample drawing ----------
 function sample(){const W=1370,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
  let z=5;const R=()=>(z=z*16807%2147483647)/2147483647;
@@ -364,7 +468,8 @@ function sample(){const W=1370,H=1000,c=document.createElement('canvas');c.width
  path('#8d0d0d','M728 330Q748 352 744 400Q764 440 780 470Q792 540 784 612Q776 616 774 606Q778 540 766 486Q742 440 732 404Q724 360 716 338Z');path('#8d0d0d','M662 668Q668 720 664 764Q658 772 654 762Q658 716 652 662Z');
  path('#4a3220','M1090 1000L1108 610L1134 610L1140 1000Z');g.filter='blur(34px)';el('#ff8a2a77',1120,520,150,170);g.filter='blur(4px)';path('#f0701a','M1120 640C1060 610 1066 540 1098 500C1104 455 1090 430 1116 380C1130 440 1176 470 1172 545C1176 610 1150 636 1120 640Z');path('#ffd35a','M1120 634C1088 610 1094 560 1114 525C1120 500 1118 480 1122 462C1134 505 1154 530 1148 580C1148 612 1136 630 1120 634Z');
  const im=g.getImageData(0,0,W,H).data,d=new Uint16Array(W*H*3);for(let i=0,j=0;i<im.length;i+=4){d[j++]=DEC[im[i]];d[j++]=DEC[im[i+1]];d[j++]=DEC[im[i+2]]} return{w:W,h:H,d}}
-const start=o=>{if(o)restore(o);sync();full=sample();P.dof=0;sync();setup()};
+const start=o=>{if(o)restore(o);P.dof=0;full=sample();const was=[P,pre,crop];P={...BASE};pre='Daylight';crop=false;setup();clearTimeout(lt);hello();
+ requestAnimationFrame(()=>{const s=shrink(full,120);paint($('dr'),s,0,0,s.w,s.h,0);[P,pre,crop]=was;sync()})};
 window.claude?.hot?.snapshot?.(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }

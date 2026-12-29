@@ -4,11 +4,15 @@ CHROMATIC-X gives a photo the look of orthochromatic film printed through Eastma
 
 **[Open the app](https://z-brenner.github.io/chromatic-x/)**
 
-![The CHROMATIC-X interface with its sample drawing](docs/screenshot.png)
+![The CHROMATIC-X start screen, wiping between a color drawing and the film look](docs/screenshot.png)
+
+![The CHROMATIC-X editor with a photo of a cat and a film strip of looks](docs/editor.png)
 
 ## What it does
 
-The pipeline follows the process that cinematographer Jarin Blaschke has described for Robert Eggers' film *Werwulf*.
+First the app adapts to the photo. It neutralizes the color of the light, sets exposure for the subject, then dodges and burns.
+
+The rest of the pipeline follows the process that cinematographer Jarin Blaschke has described for Robert Eggers' film *Werwulf*.
 
 1. **Ortho mix.** The red channel is discarded. Green and blue make the black-and-white image, so skin, lips and blood darken while blue eyes and sky brighten.
 2. **Thin negative.** That image is recorded onto a simulated Double-X negative using about half the normal tonal scale.
@@ -21,10 +25,13 @@ Every stage can be viewed on its own, and every step has a slider.
 ## Features
 
 - Opens JPEG, PNG, WebP and about 40 camera RAW formats
-- Presets for daylight, low sun, dusk, interiors, firelight and moonlight, plus a brighter silver print
+- Live previews of every look on your own photo: daylight, low sun, dusk, interior, firelight, moonlight and a brighter silver print
+- Draggable before and after comparison, undo, and a view of each step in the process
+- Grain built from simulated crystals, adapted from SilverGrain
 - 1.37:1 film frame with adjustable position and size
 - Optional background blur for photos of people, with a cutout that keeps loose hair
-- Saves a JPEG at up to 4,096 pixels on the long side
+- Saves a JPEG at up to 4,096 pixels on the long side, or a before and after picture
+- Keyboard shortcuts: 1 to 7 for looks, C to compare, Z to zoom, Ctrl or Cmd+Z to undo
 
 ## How accurate it is
 
@@ -33,6 +40,7 @@ Every stage can be viewed on its own, and every step has a slider.
 | Red removal, equal green and blue, 250% color at 8%, half tonal scale | Published interviews with the cinematographer |
 | Film contrast and grain strength | Kodak data sheet H-1-5222: gamma 0.66, rms granularity 14 |
 | Tone, color cast and grain by brightness | Measured from eleven released stills, which are compressed web images |
+| Automatic exposure, white balance, dodge and burn, color taming, grain clump size | Tuned by eye on 24 varied photos |
 | Film toe, fog, lens glow, vignette, moonlight mix, blend method | Estimated by eye |
 
 This is a simulation and not a measured profile of the film or of Double-X. The Low sun preset has no matching still.
@@ -56,10 +64,13 @@ Opening `index.html` directly from disk also works for ordinary photos, but RAW 
 | `index.html` | The interface and the whole image pipeline |
 | `raw-worker.js` | Decodes RAW files with FlashRaw |
 | `cutout-worker.js` | Finds the person for background blur with MODNet |
+| `sample-*.jpg` | CC0 sample photos |
 | `flashraw/`, `cutout/` | Third-party components, unmodified apart from file names and removed source map comments |
 
 ## Known limits
 
+- Automatic exposure favors the middle of the frame. Use Brightness if the subject is near an edge.
+- The grain draws clumps, because real film crystals are smaller than a pixel.
 - Background blur is made for people. It can pick out the wrong thing in other photos.
 - The app has been tested in desktop Chrome. Reports from phones, Safari and Firefox are welcome.
 

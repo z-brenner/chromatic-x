@@ -13,7 +13,10 @@ Third-party components
 - FlashRaw 0.7.2, RAW decoding. MIT OR Apache-2.0. https://github.com/ybouane/flashraw
 - ONNX Runtime Web 1.31.1, model runtime. MIT, (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime
 - MODNet, 8-bit ONNX conversion, person cutout. Apache-2.0. https://huggingface.co/Xenova/modnet and https://github.com/ZHKKKe/MODNet
-- Barlow typeface. SIL Open Font License 1.1.
+- SilverGrain, the crystal grain model, adapted to JavaScript. AGPL-3.0. https://github.com/kjerk/silvergrain
+  The model is from A. Newson, N. Faraj, J. Delon and B. Galerne, "Realistic Film Grain Rendering", Image Processing On Line, 2017.
+- Barlow, Barlow Condensed and Grenze Gotisch typefaces. SIL Open Font License 1.1.
+- sample-cat.jpg by Stefan van der Walt and sample-coffee.jpg by Rachel Michetti, from scikit-image. CC0.
 
 Data
 - Contrast, granularity and frequency response figures: Kodak publication H-1-5222 (Eastman Double-X).
