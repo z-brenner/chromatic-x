@@ -2,21 +2,26 @@
 <!-- CHROMATIC-X. Copyright (C) 2026 Zachary Brenner. AGPL-3.0-or-later, see LICENSE.txt and NOTICE.txt. -->
 <html lang="en"><head><meta charset="utf-8">
 <title>CHROMATIC-X</title>
-<meta name="description" content="Give any photo the look of red-blind black-and-white film. Free, open source, and your photo never leaves your device.">
+<meta name="description" content="Give any photo the dark, grainy look of old black-and-white film. Free, open source, and your photo never leaves your device.">
 <meta name="claude:search" content="CHROMATIC-X is an open-source photo tool that gives a picture an orthochromatic, heavily grained film look with a trace of color. Open a JPEG or camera RAW file, view each stage from ortho mix to thin negative to final, frame it at 1.37:1, blur the background, adjust sliders and save. Dark darkroom styling with a red accent. Also: film emulation, Double-X grain simulator, photo filter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:title" content="CHROMATIC-X: film that can’t see red">
+<meta property="og:description" content="Give any photo the dark, grainy look of old black-and-white film. Free, open source, and your photo never leaves your device.">
+<meta property="og:url" content="https://z-brenner.github.io/chromatic-x/"><meta property="og:image" content="https://z-brenner.github.io/chromatic-x/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three peasant women in an arch on a white tiled wall. Half the photo is in color with red blouses, and half is dark film where the red has turned black.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+French+Canon:ital@0;1&family=IM+Fell+French+Canon+SC&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--room:#1c1c1b;--raise:#2d2d2b;--pit:#0c0c0c;--line:#40403d;--ink:#efeeea;--dim:#b3b2ac;--red:#d9301a;--lamp:#ff5a3c}
-body.home{--room:#260502;--raise:#4a0f07;--pit:#1a0301;--line:#6b1b0f;--dim:#e9b8aa}
+:root{color-scheme:dark;--room:#141312;--raise:#2a2826;--pit:#080807;--line:#3d3a37;--ink:#f2f4f3;--dim:#b4b2ae;--red:#b8121d;--lamp:#e5303a;--tile:#f2f4f3;--black:#0b0a09;--fell:"IM Fell French Canon","Iowan Old Style",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;transition:background-color 1.2s}
-h1{font-family:"Grenze Gotisch","UnifrakturCook",serif;font-weight:600;margin:0}
-h2{font-size:18px;font-weight:600;line-height:1.3;margin:0}
+html,body{height:100%}html{scroll-behavior:smooth}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;}
+h2{font:400 23px/1.2 var(--fell);margin:0}
 p{margin:0}a{color:inherit}
-button,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--raise);border:0;border-radius:3px;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--raise);border:0;border-radius:0;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
 button:hover,.file:hover{filter:brightness(1.25)}
 .go{background:var(--red);color:#fff}
 .file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
@@ -25,7 +30,7 @@ button:disabled{opacity:.4;cursor:default;filter:none}
 
 .app{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:76px}
 header{display:flex;align-items:center;gap:12px;padding:8px 16px}
-.name{font:600 28px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}header .name{flex:1}
+.name{font:400 27px/1.2 "IM Fell French Canon SC",var(--fell);letter-spacing:.02em}.name button{all:unset;cursor:pointer}.name button:focus-visible{outline:3px solid #fff;outline-offset:3px}header .name{flex:1}
 .acts{display:flex;gap:8px}
 .view{display:contents}
 .stage{position:sticky;top:0;z-index:2;background:var(--pit);overflow:hidden;height:44vh;min-height:220px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -66,7 +71,7 @@ header{display:flex;align-items:center;gap:12px;padding:8px 16px}
 .panel>button{width:100%;margin-top:16px}
 details{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
 details+details{margin-top:10px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:18px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font:400 22px/1.2 var(--fell)}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:9px;height:9px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}
 details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
@@ -79,47 +84,122 @@ fieldset{border:0;margin:14px 0 22px;padding:0}
 #steps span{font-weight:400;font-size:14px;line-height:1.35;color:var(--dim);display:block;margin-top:2px}
 #saved{display:grid;gap:10px}#saved>*{margin-top:12px}#saved img{max-width:100%}
 
-/* start screen */
-#hello{display:none}
-body.home .view{display:block;position:relative}
-body.home .app{display:block;height:100%;padding:0}
-body.home header,body.home .tools,body.home .film,body.home .panel{display:none}
-body.home .view,body.home .stage{height:100%}
-body.home #big{width:100%;height:100%;object-fit:cover}
-body.home #orig{object-fit:cover}
-body.home .lab{bottom:auto;top:16px}body.home #tag{right:auto}
-body.home #bar::after{top:32%}
-body.home #hello{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;padding:150px 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(#26050200,#260502e8 120px,#260502 60%);pointer-events:none}
-#hello>*{pointer-events:auto;max-width:560px}
-#hello .name{font-size:26px;color:var(--lamp)}
-#hello h1{font-size:clamp(46px,13vw,92px);line-height:.92;margin:2px 0 12px;max-width:9em}
-#hello p{font-size:18px;line-height:1.45;color:#f6d8cf}
-#hello .go{font-size:19px;min-height:56px;padding:12px 28px;margin:18px 0 16px}
-.try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;color:#f0c6ba}
-.try button{padding:4px 12px 4px 4px;background:#4a0f07}.try img,.try canvas{width:48px;height:38px;object-fit:cover;border-radius:2px;display:block}
-.wide{display:none}
 @media(max-width:899px){
- body.home .stage{height:56%}body.home #hello{padding-top:90px;background:linear-gradient(#26050200,#260502 80px)}body.home #bar::after{top:44%}
  .acts{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:var(--room);border-top:1px solid var(--line)}
  .acts>*{flex:1;min-height:50px}}
 @media(max-height:560px) and (max-width:899px){.stage{position:relative}}
+body.home .app,body:not(.home) #home{display:none}
+.wide{display:none}
 @media(min-width:900px){
- .wide{display:inline}
+ .wide{display:block}
  .app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px;height:100%;padding:0}
- header{grid-column:1/-1;padding:8px 20px}.name{font-size:32px}
+ header{grid-column:1/-1;padding:8px 20px}.name{font-size:30px}
  .view{display:flex;flex-direction:column;background:var(--pit)}.stage{position:relative;flex:1;height:auto;min-height:0}
  .tools{justify-content:center}.tools button{flex:0 1 auto;padding:8px 18px}
  #looks canvas{height:80px}
- .panel{overflow-y:auto;padding:14px 20px 30px}
- body.home .stage{padding-left:42%}
- body.home #hello{right:auto;top:0;width:52%;padding:0 10% 0 56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#260502 80%,#26050200)}
- #hello h1{font-size:clamp(56px,6.6vw,112px)}
- body.home #tag{left:calc(42% + 90px)}
- body.home #bar::after{top:78%}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+ .panel{overflow-y:auto;padding:14px 20px 30px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- home: white tile, black cloth, cardinal red ---------- */
+#home{background:#050505;color:var(--bone);--bone:#e8e4da;font:400 20px/1.5 var(--fell);overflow:hidden}#home p,#home h2{text-wrap:balance}
+#home a{color:inherit;text-underline-offset:3px}
+#home h1,#home h2{font-family:var(--fell);font-weight:400;margin:0;letter-spacing:-.015em}
+#home :focus-visible,#home .file:focus-within{outline:3px solid #fff;outline-offset:4px}
+.wall{background:radial-gradient(62% 78% at 50% 62%,#d9c9a026 0,#d9c9a00d 45%,#0000 70%),radial-gradient(95% 100% at 50% 55%,#0000 30%,#000d 100%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27288%27%20height%3D%27144%27%20viewBox%3D%270%200%20288%20144%27%3E%3Crect%20width%3D%27288%27%20height%3D%27144%27%20fill%3D%27%23060606%27/%3E%3Crect%20x%3D%270.8%27%20y%3D%270.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231b1c1d%27/%3E%3Cpath%20d%3D%27M1.5%201.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%2796.8%27%20y%3D%270.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%2317181a%27/%3E%3Cpath%20d%3D%27M97.5%201.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27192.8%27%20y%3D%270.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231e1f20%27/%3E%3Cpath%20d%3D%27M193.5%201.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27-47.2%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23151617%27/%3E%3Cpath%20d%3D%27M-46.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%2748.8%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231c1d1e%27/%3E%3Cpath%20d%3D%27M49.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27144.8%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23191a1b%27/%3E%3Cpath%20d%3D%27M145.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27240.8%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23141516%27/%3E%3Cpath%20d%3D%27M241.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%270.8%27%20y%3D%2796.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23181a1b%27/%3E%3Cpath%20d%3D%27M1.5%2097.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%2796.8%27%20y%3D%2796.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231d1e1f%27/%3E%3Cpath%20d%3D%27M97.5%2097.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27192.8%27%20y%3D%2796.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23161718%27/%3E%3Cpath%20d%3D%27M193.5%2097.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3C/svg%3E") 50% 0/288px 144px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:18px 24px}
+.top .name{font-size:23px}.top a{text-decoration:none;min-height:44px;display:flex;align-items:center}.top a:hover{text-decoration:underline}
+.arch{position:relative;overflow:hidden;border-radius:50vmax 50vmax 0 0;background:var(--black)}
+.arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.portal{border-radius:50vmax 50vmax 0 0;padding:14px 14px 0;background:var(--black);box-shadow:0 0 0 2px #cfc6b0,0 0 0 12px #0b0a09,0 0 0 13px #6b665a,0 0 120px 30px #d9c9a01f}
+#hero{display:grid;justify-items:center;text-align:center;padding:0 22px}
+#hero h1{font-size:clamp(62px,18.5vw,104px);line-height:.84;margin-top:2px}
+#hero h1 span{display:block}#hero h1 #word{display:inline}
+#word{color:color-mix(in srgb,#c8141f calc(var(--k,1)*100%),#050505)}
+#hero .say{max-width:19em;margin:18px 0}
+#home .go{font:400 24px/1.2 var(--fell);min-height:58px;padding:10px 30px 13px;background:#a30f19;color:#fff}
+#home .go:hover{background:#c8141f;filter:none}
+#hero .portal{width:min(100%,440px);margin-top:38px}
+#pic{height:auto;aspect-ratio:.74;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#pic img{pointer-events:none;object-position:50% 40%}#pic .b{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+#line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:44px;margin-left:-22px}
+#line::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff}
+#line::after{content:"";position:absolute;left:4px;bottom:9%;width:36px;height:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23b8121d' stroke-width='2.4'%3E%3Cpath d='M14 11l-7 7 7 7M22 11l7 7-7 7'/%3E%3C/svg%3E");transform:rotate(45deg) scale(.86);transform-origin:center}
+#line::after{background-image:none}#line i{position:absolute;left:4px;bottom:9%;width:36px;height:36px;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23b8121d' stroke-width='2.2'%3E%3Cpath d='M15 12l-6 6 6 6M21 12l6 6-6 6'/%3E%3C/svg%3E")}
+.floor{background:#050505;color:#b9b4a8;text-align:center;font-style:italic;font-size:18px;padding:16px 22px 18px;position:relative;z-index:1}
+.nave{background:#050505;color:var(--bone);padding:84px 24px 110px;text-align:center}
+.nave h2,.last h2{font-size:clamp(46px,7vw,96px);line-height:.95}
+.nave>p{max-width:32em;margin:20px auto 0;color:#c9ccca}
+.steps{list-style:none;margin:52px auto 0;padding:0;display:grid;gap:30px;max-width:1320px;text-align:left}
+.steps li{display:grid;grid-template-columns:116px 1fr;gap:18px;align-items:center}
+.steps .arch{aspect-ratio:.7}.steps .arch img{object-position:50% 30%}
+.steps b{font-weight:400;font-size:27px;line-height:1.1;display:block}.steps em{color:var(--lamp);font-size:25px;font-style:normal;display:block;line-height:1.2}
+.steps p{margin:6px 0 0;font-size:18px;line-height:1.4;color:#c0c4c2}
+.after{background:radial-gradient(80% 120% at 50% 0,#6d0a12,#38050a 60%,#1c0205);color:#f3e6df;padding:92px 24px 100px;text-align:center}
+.after p{max-width:27em;margin:0 auto;font-size:21px;line-height:1.5}
+.after .big{font-size:clamp(30px,4.3vw,58px);line-height:1.14;max-width:21em;letter-spacing:-.01em}
+.after .big+p{margin-top:34px}.after .fine{font-size:17px;margin-top:26px;color:#d9aba4}
+.last{padding:84px 24px 0;text-align:center}
+.last .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:46px auto 0;align-items:end}
+.last .trio button{display:block;padding:0;background:none;color:var(--bone);font:400 20px/1.2 var(--fell);text-align:center}
+.last .trio button:hover{filter:none}.trio .arch{aspect-ratio:.62;display:block;margin-top:0;transition:none}
+.trio .arch .b{clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.5,0,.2,1)}
+.trio button:hover .arch .b,.trio button:focus-visible .arch .b{clip-path:inset(0 0 0 0)}
+.trio span.t{display:block;padding:0 0 12px}
+.last .own{display:grid;gap:14px;justify-items:center;padding:0 0 10px;margin-top:26px}
+footer{background:#050505;color:#aaa69b;font-size:17px;line-height:1.5;padding:40px 24px 50px;text-align:center}footer p{max-width:46em;margin:0 auto 12px}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#120202ed;color:#ffd9d6;font:400 30px/1.3 var(--fell);text-align:center;padding:24px;z-index:8}body:not(.home) #wait{display:none}
+@media(min-width:900px){
+ #hero{grid-template:auto auto 1fr/1fr auto 1fr;column-gap:clamp(24px,3.4vw,64px);height:calc(100svh - 136px);min-height:560px;align-items:start;padding:0 3vw}
+ #hero h1{display:contents;font-size:clamp(76px,10.4vw,178px)}
+ #hero h1 span{line-height:.82;letter-spacing:-.03em;grid-row:1;padding-top:7vh}
+ #hero h1 .l{grid-column:1;justify-self:end;text-align:right}#hero h1 .rr{grid-column:3;justify-self:start;text-align:left}
+ #hero h1 span span{padding:0}
+ #hero .portal{grid-column:2;grid-row:1/4;width:auto;height:100%;margin:0;align-self:end}
+ #pic{height:100%;aspect-ratio:auto;width:min(34vw,calc((100svh - 150px)*.7))}
+ #hero .say{grid-column:1;grid-row:2;justify-self:end;text-align:right;margin:34px 0 0;font-size:22px;line-height:1.4;max-width:15.5em}
+ #hero .act{grid-column:3;grid-row:2;justify-self:start;text-align:left;margin-top:34px}
+ #hero .act p{font-size:18px;line-height:1.4;margin-top:14px;max-width:17em}
+ .floor{padding:17px}
+ .nave{padding:120px 40px 140px}
+ .steps{grid-template-columns:repeat(5,1fr);gap:26px;margin-top:70px}.steps li{display:block;text-align:center}
+ .steps em{margin-top:18px}
+ .after{padding:130px 40px 140px}.last{padding-top:120px}.last .trio{gap:44px}
+}
+@media(max-width:899px){#hero br.w{display:none}#hero .act{order:3}#hero .portal{order:4}#hero .act p{display:none}.last .trio{gap:10px}.last .trio button{font-size:17px}}
 </style></head><body class="home">
+<div id="home">
+<div class="wall">
+<nav class="top" aria-label="Page"><a href="#works">How it works</a><div class="name">Chromatic-X</div><a href="https://github.com/z-brenner/chromatic-x">Source code</a></nav>
+<div id="hero">
+<h1><span class="l">Film<br>that can’t</span> <span class="rr">see<br class="w"> <span id="word">red</span></span></h1>
+<p class="say">Give any photo the dark, grainy look of old black-and-white film.</p>
+<div class="act"><label class="file go">Choose a photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label><p>Free, with no sign-up. Your photo stays on your device.</p></div>
+<div class="portal"><div class="arch" id="pic"><img src="home/after.webp" alt="Three peasant women holding plates of berries. On film, their red blouses have turned black."><img class="b" src="home/before.webp" alt="The same photo in color, with bright red blouses."><div id="line" role="slider" tabindex="0" aria-label="Color to film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div></div></div>
+</div></div>
+<div class="floor">Drag to compare</div>
+<section class="nave" id="works"><h2>How it works</h2>
+<p>Old orthochromatic film couldn’t see red light, so reds came out black and skin looked darker and rougher. CHROMATIC-X recreates that in five steps.</p>
+<ol class="steps">
+<li><div class="arch"><img loading="lazy" src="home/red-gone.webp" alt="The photo in black and white with the red blouses dark"></div><div><em>I</em><b>Remove the red</b><p>The picture is made from green and blue light only.</p></div></li>
+<li><div class="arch"><img loading="lazy" src="home/thin.webp" alt="The photo as a pale gray negative"></div><div><em>II</em><b>Put it on film</b><p>It’s recorded on a simulated Kodak Double-X negative at low contrast.</p></div></li>
+<li><div class="arch"><img loading="lazy" src="home/stretched.webp" alt="The photo at full contrast with heavy grain"></div><div><em>III</em><b>Restore contrast</b><p>Bringing the contrast back up also brings out the grain.</p></div></li>
+<li><div class="arch"><img loading="lazy" src="home/color.webp" alt="A violently saturated color version"></div><div><em>IV</em><b>Add a little color</b><p>A very saturated copy is mixed back in at 8%.</p></div></li>
+<li><div class="arch"><img loading="lazy" src="home/print.webp" alt="The finished dark film print"></div><div><em>V</em><b>Print it dark</b><p>The final print is dark, with a slight cold tint.</p></div></li>
+</ol></section>
+<section class="after"><p class="big">Inspired by Robert Eggers’ <i>Werwulf</i></p>
+<p>Cinematographer Jarin Blaschke shot the movie on color film, removed the red, and recorded the result onto black-and-white film. Then he mixed a little of the color back in. <span style="white-space:nowrap">CHROMATIC-X</span> recreates that process for your own photos, using his interviews, Kodak’s film data and released stills.</p>
+<p class="fine">The design of this page is a nod to Ken Russell’s <i>The Devils</i>. <span style="white-space:nowrap">CHROMATIC-X</span> isn’t affiliated with either movie or with Kodak.</p></section>
+<section class="last wall"><h2>Try a sample</h2>
+<div class="trio">
+<button data-try="spinner"><span class="t">Woman spinning, 1910</span><span class="arch"><img loading="lazy" src="home/spinner-film.webp" alt=""><img class="b" loading="lazy" src="home/spinner.webp" alt="A woman spinning yarn on the steps of a log house"></span></button>
+<button data-try="sisters"><span class="t">Peasant women, 1909</span><span class="arch"><img loading="lazy" src="home/after.webp" alt=""><img class="b" loading="lazy" src="home/before.webp" alt="Three women with plates of berries"></span></button>
+<button data-try="artvin"><span class="t">Armenian woman, Artvin</span><span class="arch"><img loading="lazy" src="home/artvin-film.webp" alt=""><img class="b" loading="lazy" src="home/artvin.webp" alt="A woman in a crimson velvet skirt in a wood"></span></button></div></section>
+<footer><p style="margin-bottom:26px"><button class="go" data-open>Choose a photo</button></p>
+<p>Sample photos by Sergei Prokudin-Gorskii, from the Library of Congress. Public domain.</p>
+<p>CHROMATIC-X is free and open source. <a href="https://github.com/z-brenner/chromatic-x">Source code</a>, <a href="LICENSE.txt">license</a> and <a href="NOTICE.txt">credits</a>.</p></footer>
+<div id="wait" role="status" hidden></div></div>
 <div class="app">
-<header><div class="name" id="brand">CHROMATIC-X</div>
+<header><div class="name" id="brand"><button id="back" title="Back to the start page">Chromatic-X</button></div>
 <div class="acts"><button data-open>Open photo</button><button id="save" class="go">Save photo</button></div></header>
 <section class="view" aria-label="Photo">
 <div class="stage" id="stage"><canvas id="big" role="img" aria-label="Your photo with the film look"></canvas><canvas id="orig" aria-hidden="true" hidden></canvas><div id="lamp"></div>
@@ -127,14 +207,6 @@ body.home #hello{display:block;position:absolute;left:0;right:0;bottom:0;z-index
 <div id="tag" class="lab"></div><div id="aft" class="lab" hidden>After</div><div id="busy" role="status" hidden></div></div>
 <div class="tools"><button id="cmp" aria-pressed="false">Compare</button><button id="zoom" aria-pressed="false">Zoom</button><button id="crop" aria-pressed="false">Crop</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
 <div class="film"><div id="looks" role="group" aria-label="Looks"></div></div>
-<div id="hello">
-<div class="name">CHROMATIC-X</div>
-<h1>Film that can’t see red</h1>
-<p>Turn any photo into a still from a dark old film. It’s free, and your photo never leaves your device.</p>
-<label class="file go">Choose a photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label>
-<div class="try"><span>Or try one:</span><button data-try="cat"><img src="sample-cat.jpg" alt="">Cat</button><button data-try="coffee"><img src="sample-coffee.jpg" alt="">Coffee</button><button data-try=""><canvas id="dr"></canvas>Drawing</button></div>
-<p class="wide" style="font-size:16px;margin-top:14px">You can also drop a photo anywhere on this page, or paste one. Camera RAW files work too.</p>
-</div>
 </section>
 <section class="panel" aria-label="Adjustments">
 <p id="msg" role="status"></p><div id="saved"></div>
@@ -142,14 +214,14 @@ body.home #hello{display:block;position:absolute;left:0;right:0;bottom:0;z-index
 <p class="hint wide">Double-click a slider to put it back.</p>
 <button id="pair">Save before and after</button>
 <details><summary>Fine controls</summary><div id="ctl"></div></details>
-<details id="how"><summary>See how it’s made</summary><p>Each step of the process, on your photo. Pick one to view it.</p><ol id="steps"></ol></details>
+<details id="how"><summary>See each step</summary><p>Pick a step to view it on your photo.</p><ol id="steps"></ol></details>
 <details><summary>About the look</summary>
 <p>It follows the process cinematographer Jarin Blaschke described for Robert Eggers’ film <i>Werwulf</i>: red removed completely, equal green and blue in daylight, green only for firelight, about half the usual tonal scale on the Double-X negative, and color at 250% saturation mixed in at 8%.</p>
 <p>Contrast and grain strength start from Kodak’s Double-X data sheet and are corrected to match eleven released stills, which also set the tone, color cast and fine detail. Those are compressed web images, and Low sun has no matching still. The film’s toe, fog, lens glow, vignette, moonlight mix, blend method and automatic adjustments are estimates. This is a simulation, not a measured film profile.</p>
 <p>The grain pattern is adapted from <a href="https://github.com/kjerk/silvergrain">SilverGrain</a>. RAW files are decoded with <a href="https://github.com/ybouane/flashraw">FlashRaw</a>. If a camera isn’t supported, the preview stored in the file is used and you’ll see a note.</p>
 <p>CHROMATIC-X is free software under the GNU Affero GPL, version 3 or later, with no warranty. Get the <a href="https://github.com/z-brenner/chromatic-x">source code</a>, or read the <a href="LICENSE.txt">license</a> and <a href="NOTICE.txt">credits</a>. It isn’t affiliated with Kodak or the makers of the film.</p></details>
 </section></div>
-<div id="drop" hidden>Drop your photo to develop it</div>
+<div id="drop" hidden>Drop your photo here</div>
 <script>
 {
 const $=i=>document.getElementById(i), clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -362,14 +434,14 @@ let ox=.5, oy=.5, okey=0;
 function setup(){okey++; if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=big3=null; fit=analyse(s); pic.lmKey=''; pic.src=s; pic.prev=shrink(Math.max(s.w,s.h)<1300?fine():s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.md=blurMap(s,320,1.9); pic.th=shrink(pic.prev,170); pic.lk=shrink(pic.prev,230); ox=oy=.5; draw(); looks(); steps()}
 const fine=()=>big2||=grow(pic.src);
 const big=$('big'), orig=$('orig'), bar=$('bar'), bx=big.getContext('2d');
-const STEP=[['Original','The photo you opened.'],['Plain black and white','An ordinary conversion, to compare with.'],['Red removed','Skin, lips and blood go dark. Blue eyes and sky go pale.'],['Thin negative','Recorded on Double-X film using half its range.'],['Stretched back','Full contrast again, with bigger grain and weaker blacks.'],['Color layer','A very saturated copy, mixed back in faintly.'],['Final print','Printed dark, with a color cast that shifts with brightness.']];
+const STEP=[['Original','The photo you opened.'],['Plain black and white','An ordinary conversion, to compare with.'],['Red removed','Made from green and blue light only.'],['Film negative','Recorded on simulated Double-X film at low contrast.'],['Contrast restored','Back to full contrast, with stronger grain.'],['Color layer','A very saturated copy, mixed back in at 8%.'],['Final print','Printed dark, with a slight color tint.']];
 let held=false, queued=0, cmp=false, cx=.5, home=true, drawn='';
 function paint(c,s,x,y,w,h,st){c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);render(s.d,s.w,s.h,x,y,w,h,im.data,st);g.putImageData(im,0,0)}
 function draw(){queued||=requestAnimationFrame(()=>{queued=0; const st=held?0:view; let s=pic.prev,x=0,y=0,w=s.w,h=s.h;
  if(zoom){s=fine(); const b=$('stage').getBoundingClientRect(), q=Math.min(2,devicePixelRatio||1); w=Math.min(s.w,Math.round(b.width*q)); h=Math.min(s.h,Math.round(b.height*q)); x=Math.round((s.w-w)*ox); y=Math.round((s.h-h)*oy); big.style.width=w/q+'px'}else big.style.width='';
  paint(big,s,x,y,w,h,st); const k=[okey,zoom,x,y,w,h].join(); if(cmp&&drawn!==k){paint(orig,s,x,y,w,h,0);drawn=k} place(); polish();
  $('tag').textContent=cmp?'Before':view===6&&!held?(zoom?'Drag to look around':'Hold to see the original'):STEP[st][0]})}
-let pt=0,run=0; function polish(){clearTimeout(pt);run++;if(zoom||held||cmp&&home)return;pt=setTimeout(async()=>{const me=run,f=fine(),k=Math.min(1,(phone?1800:2400)/Math.max(f.w,f.h)),s=k<1?(big3||=shrink(f,phone?1800:2400)):f,b=big.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),st=view;
+let pt=0,run=0; function polish(){clearTimeout(pt);run++;if(zoom||held||home)return;pt=setTimeout(async()=>{const me=run,f=fine(),k=Math.min(1,(phone?1800:2400)/Math.max(f.w,f.h)),s=k<1?(big3||=shrink(f,phone?1800:2400)):f,b=big.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),st=view;
  const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const g=c.getContext('2d');
  for(let y=0;y<s.h;y+=96){const h=Math.min(96,s.h-y),im=g.createImageData(s.w,h);render(s.d,s.w,s.h,0,y,s.w,h,im.data,st);g.putImageData(im,0,y);await new Promise(r=>setTimeout(r));if(me!==run)return}
  const w=Math.min(s.w,Math.round(b.width*q)),h=Math.round(w*s.h/s.w); const o=await createImageBitmap(c,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'}); if(me!==run)return;
@@ -408,14 +480,23 @@ $('cmp').onclick=()=>{cmp=!cmp;view=6;cx=.5;sync();draw()};
 addEventListener('keydown',e=>{if(home)return;if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();return undo()} if(e.metaKey||e.ctrlKey||e.altKey)return;const n=Object.keys(PRE)[+e.key-1];if(n)look(n);else if(e.key==='c')$('cmp').click();else if(e.key==='z')$('zoom').click()});
 bar.onkeydown=e=>{const d={ArrowLeft:-.02,ArrowRight:.02,Home:-1,End:1}[e.key];if(d){e.preventDefault();cx=clamp(cx+d,0,1);place()}};
 {const st=$('stage');let d=null,t,wipe=false; const to=e=>{const b=big.getBoundingClientRect();cx=clamp((e.clientX-b.left)/b.width,0,1);place()};
- st.onpointerdown=e=>{sweep=0; if(cmp&&(!zoom||e.target===bar)){wipe=true;st.setPointerCapture(e.pointerId);to(e)}else if(zoom){d=[e.clientX,e.clientY,ox,oy];st.setPointerCapture(e.pointerId)}else if(view===6)t=setTimeout(()=>{held=true;draw()},180)};
+ st.onpointerdown=e=>{if(cmp&&(!zoom||e.target===bar)){wipe=true;st.setPointerCapture(e.pointerId);to(e)}else if(zoom){d=[e.clientX,e.clientY,ox,oy];st.setPointerCapture(e.pointerId)}else if(view===6)t=setTimeout(()=>{held=true;draw()},180)};
  st.onpointermove=e=>{if(wipe)return to(e);if(!d)return;const q=Math.min(2,devicePixelRatio||1),s=fine();ox=clamp(d[2]-(e.clientX-d[0])*q/Math.max(1,s.w-big.width),0,1);oy=clamp(d[3]-(e.clientY-d[1])*q/Math.max(1,s.h-big.height),0,1);draw()};
  st.onpointercancel=()=>{d=null;wipe=false;clearTimeout(t);if(held){held=false;draw()}};
  st.onpointerup=st.onpointercancel; st.oncontextmenu=e=>e.preventDefault()}
-// The start screen wipes from the original to the result once, to show what the app does.
-let sweep=0; function hello(){cmp=true;const to=.5;cx=to;sync();draw(); if(matchMedia('(prefers-reduced-motion:reduce)').matches)return; const id=sweep=performance.now(); const go=t=>{if(sweep!==id||!home)return;const q=clamp((t-id-500)/2200,0,1);cx=1-(1-to)*(1-(1-q)**3);place();if(q<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
+// ---------- home page ----------
+{const pic=$('pic'),line=$('line');let x=.5,down=false,sweep=0;
+ const put=v=>{x=clamp(v,0,1);pic.style.setProperty('--x',x*100+'%');line.setAttribute('aria-valuenow',Math.round(x*100));const k=clamp((x-.12)/.3,0,1);$('word').style.setProperty('--k',k*k*(3-2*k))}; // the film can't see red, so the word fades too
+ const to=e=>{const b=pic.getBoundingClientRect();put((e.clientX-b.left)/b.width)};
+ pic.onpointerdown=e=>{sweep=0;down=true;pic.setPointerCapture(e.pointerId);to(e)};pic.onpointermove=e=>{if(down)to(e)};pic.onpointerup=pic.onpointercancel=()=>down=false;pic.ondragstart=e=>e.preventDefault();
+ line.onkeydown=e=>{const d={ArrowLeft:-.03,ArrowRight:.03,Home:-1,End:1}[e.key];if(d){e.preventDefault();sweep=0;put(x+d)}};
+ // Once, on arrival: the color drains to film, then comes halfway back.
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){put(1);const go=()=>{const id=sweep=performance.now(),ez=q=>q<.5?4*q*q*q:1-(2-2*q)**3/2;const f=t=>{if(sweep!==id)return;const a=(t-id-700)/2100,b=(t-id-3300)/1300;put(b>0?.5*ez(clamp(b,0,1)):1-ez(clamp(a,0,1)));if(b<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+  Promise.all([...pic.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(go)}
+}
+$('back').onclick=()=>{home=true;run++;document.body.classList.add('home');scrollTo(0,0)};
 // ---------- loading ----------
-const busy=t=>{$('busy').hidden=!t;$('busy').textContent=t||''}, say=t=>$('msg').textContent=t, tick=()=>new Promise(r=>setTimeout(r,30));
+const busy=t=>{for(const i of['busy','wait']){$(i).hidden=!t;$(i).textContent=t||''}}, say=t=>$('msg').textContent=t, tick=()=>new Promise(r=>setTimeout(r,30));
 async function fromBlob(b){const im=await createImageBitmap(b), k=Math.min(1,MAX/Math.max(im.width,im.height)), w=Math.round(im.width*k),h=Math.round(im.height*k);
  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);im.close();
  const a=g.getImageData(0,0,w,h).data,d=new Uint16Array(w*h*3);for(let i=0,j=0;i<a.length;i+=4){d[j++]=DEC[a[i]];d[j++]=DEC[a[i+1]];d[j++]=DEC[a[i+2]]} c.width=0; return{w,h,d}}
@@ -430,7 +511,7 @@ async function embedded(buf){const u=new Uint8Array(buf),v=[];
   while(p<u.length-9&&u[p]===255){const m=u[p+1],l=u[p+2]<<8|u[p+3]; if(m>=192&&m<=194){v.push([(u[p+5]<<8|u[p+6])*(u[p+7]<<8|u[p+8]),i]);break} if(m===195||m===218||l<2)break; p+=2+l}}
  v.sort((a,b)=>b[0]-a[0]); for(const[,i]of v.slice(0,4))try{return await fromBlob(new Blob([u.subarray(i)],{type:'image/jpeg'}))}catch{} throw Error('no preview')}
 // Leaves the start screen and develops the photo.
-function enter(){home=false;sweep=0;document.body.classList.remove('home');view=6;cmp=zoom=false;past=[];mark();setup();const c=$('stage').classList;c.remove('dev');void $('stage').offsetWidth;c.add('dev');setTimeout(()=>c.remove('dev'),2400);scrollTo(0,0)}
+function enter(){home=false;document.body.classList.remove('home');view=6;cmp=zoom=false;past=[];mark();setup();const c=$('stage').classList;c.remove('dev');void $('stage').offsetWidth;c.add('dev');setTimeout(()=>c.remove('dev'),2400);scrollTo(0,0)}
 async function open(f){if(!f)return; const ext=(f.name.split('.').pop()||'').toLowerCase(), web=/^(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/.test(ext)||/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(f.type);
  busy(web?'Opening photo':'Developing RAW file'); $('saved').textContent=''; await tick();
  try{let s,note='';
@@ -442,7 +523,7 @@ async function open(f){if(!f)return; const ext=(f.name.split('.').pop()||'').toL
 const fail=t=>{say(t);if(home){busy(t);setTimeout(()=>busy(''),5000)}else busy('')};
 $('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>$('file').click());
-document.querySelectorAll('[data-try]').forEach(b=>b.onclick=async()=>{const n=b.dataset.try;if(!n){name='drawing';full=sample();near=dofPic=null;enter();return say('This is the sample drawing. Open a photo of your own when you’re ready.')}
+document.querySelectorAll('[data-try]').forEach(b=>b.onclick=async()=>{const n=b.dataset.try;busy('Opening photo');
  try{const q=await fetch('sample-'+n+'.jpg');if(!q.ok)throw 0;open(new File([await q.blob()],n+'.jpg',{type:'image/jpeg'}))}catch{fail("Couldn't load that sample. Choose a photo of your own instead.")}});
 let over=0; addEventListener('dragover',e=>{e.preventDefault();$('drop').hidden=false;clearTimeout(over);over=setTimeout(()=>$('drop').hidden=true,200)});addEventListener('drop',e=>{e.preventDefault();$('drop').hidden=true;open(e.dataTransfer.files[0])});
 addEventListener('paste',e=>{const f=e.clipboardData?.files[0];if(f)open(f)});
@@ -459,30 +540,7 @@ async function deliver(c,file){const bl=await new Promise(r=>c.toBlob(r,'image/j
 const job=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;busy('Printing');await tick();try{await fn()}catch(e){console.warn(e);say("Couldn't render this on your device. Try a smaller photo.")} busy('');b.disabled=false};
 job('save',async()=>deliver(await full6(fine()),name+'-chromatic-x.jpg'));
 job('pair',async()=>{const s=shrink(fine(),1800),a=await full6(s),o=document.createElement('canvas');paint(o,s,0,0,s.w,s.h,0); const wide=s.w>s.h,gap=Math.round(Math.max(s.w,s.h)*.012),c=document.createElement('canvas');c.width=wide?s.w:s.w*2+gap;c.height=wide?s.h*2+gap:s.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(o,0,0);g.drawImage(a,wide?0:s.w+gap,wide?s.h+gap:0);await deliver(c,name+'-before-after.jpg')});
-// ---------- sample drawing ----------
-function sample(){const W=1370,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
- let z=5;const R=()=>(z=z*16807%2147483647)/2147483647;
- const grad=(x,y,r,X,Y,q,...s)=>{const a=g.createRadialGradient(x,y,r,X,Y,q);s.forEach((v,i)=>a.addColorStop(i/(s.length-1),v));return a};
- const path=(f,d)=>{g.fillStyle=f;g.fill(new Path2D(d))}, el=(f,x,y,a,b,t=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,t,0,7);g.fill()};
- let a=g.createLinearGradient(0,0,0,760);a.addColorStop(0,'#5d86b8');a.addColorStop(1,'#c3cdd2');g.fillStyle=a;g.fillRect(0,0,W,H);
- g.filter='blur(26px)';for(let i=0;i<16;i++)el('#e6e6e2aa',R()*W,60+R()*330,90+R()*170,18+R()*34); g.filter='blur(3px)';
- path('#66736a','M0 640Q250 540 520 620T1000 590T1370 630V1000H0Z');
- for(let i=0;i<26;i++){const x=i<13?R()*400:980+R()*390,w=5+R()*15;g.fillStyle='#2e3029';g.fillRect(x,R()*160,w,820);for(let j=0;j<7;j++){g.save();g.translate(x+w/2,80+j*75+R()*40);g.rotate((R()-.5)*2.4);g.fillRect(0,0,120*R()+30,3);g.restore()}}
- path('#55503a','M0 800Q400 740 700 790T1370 770V1000H0Z'); g.filter='blur(1.5px)';
- path(grad(620,520,80,690,640,520,'#c99a35','#8f6a22','#4d3810'),'M330 1000C350 800 455 725 500 600C480 330 560 190 690 185C825 190 900 335 878 600C925 725 1030 800 1050 1000Z');
- path('#2b1d10','M540 590C515 370 585 262 690 260C798 262 864 370 838 590C815 735 760 790 690 792C618 790 562 735 540 590Z');
- path(grad(640,430,30,700,520,300,'#edc3a6','#d79f82','#9c6350'),'M566 500C562 370 610 305 690 304C772 305 818 370 814 500C810 620 750 725 690 728C630 725 570 620 566 500Z');
- g.save();g.clip(new Path2D('M566 500C562 370 610 305 690 304C772 305 818 370 814 500C810 620 750 725 690 728C630 725 570 620 566 500Z'));
- g.filter='blur(16px)';el('#c4604f99',612,560,40,30);el('#c4604f99',770,560,40,30);el('#b9503f88',690,558,20,24);el('#7a3f3277',800,520,40,190);
- g.filter='blur(2px)';for(let i=0;i<150;i++)el(R()<.6?'#b5483a55':'#8a4a3455',570+R()*240,320+R()*390,1+R()*5,1+R()*4);
- g.filter='blur(5px)';el('#8c4f42aa',636,480,40,20);el('#8c4f42aa',746,480,40,20);path('#a5675588','M684 480C676 540 660 566 668 580Q692 594 716 580C722 566 706 540 700 480Z');g.restore();
- g.filter='blur(1px)';for(const x of[636,746]){path('#e4d8cf',`M${x-30} 484Q${x} 462 ${x+30} 484Q${x} 502 ${x-30} 484Z`);el('#4f8fd0',x,483,12.5,12.5);el('#101418',x,483,5,5);el('#fff',x-4,478,2.4,2.4);g.strokeStyle='#4a2a1e';g.lineWidth=4;g.beginPath();g.moveTo(x-31,484);g.quadraticCurveTo(x,461,x+31,484);g.stroke();g.lineWidth=10;g.beginPath();g.moveTo(x-36,452);g.quadraticCurveTo(x,434,x+36,450);g.stroke()}
- path('#b23f3f','M644 640Q668 624 690 634Q712 624 738 640Q712 672 690 672Q666 672 644 640Z');g.strokeStyle='#5d1a1c';g.lineWidth=3;g.beginPath();g.moveTo(646,641);g.quadraticCurveTo(690,650,736,641);g.stroke();
- path('#8d0d0d','M728 330Q748 352 744 400Q764 440 780 470Q792 540 784 612Q776 616 774 606Q778 540 766 486Q742 440 732 404Q724 360 716 338Z');path('#8d0d0d','M662 668Q668 720 664 764Q658 772 654 762Q658 716 652 662Z');
- path('#4a3220','M1090 1000L1108 610L1134 610L1140 1000Z');g.filter='blur(34px)';el('#ff8a2a77',1120,520,150,170);g.filter='blur(4px)';path('#f0701a','M1120 640C1060 610 1066 540 1098 500C1104 455 1090 430 1116 380C1130 440 1176 470 1172 545C1176 610 1150 636 1120 640Z');path('#ffd35a','M1120 634C1088 610 1094 560 1114 525C1120 500 1118 480 1122 462C1134 505 1154 530 1148 580C1148 612 1136 630 1120 634Z');
- const im=g.getImageData(0,0,W,H).data,d=new Uint16Array(W*H*3);for(let i=0,j=0;i<im.length;i+=4){d[j++]=DEC[im[i]];d[j++]=DEC[im[i+1]];d[j++]=DEC[im[i+2]]} return{w:W,h:H,d}}
-const start=o=>{if(o)restore(o);P.dof=0;full=sample();const was=[P,pre,crop];P={...BASE};pre='Daylight';crop=false;setup();clearTimeout(lt);hello();
- requestAnimationFrame(()=>{const s=shrink(full,120);paint($('dr'),s,0,0,s.w,s.h,0);[P,pre,crop]=was;sync()})};
+const start=o=>{if(o)restore(o);P.dof=0;sync()};
 window.claude?.hot?.snapshot?.(state);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
