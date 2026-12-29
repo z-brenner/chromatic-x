@@ -2,35 +2,35 @@
 <!-- CHROMATIC-X. Copyright (C) 2026 Zachary Brenner. AGPL-3.0-or-later, see LICENSE.txt and NOTICE.txt. -->
 <html lang="en"><head><meta charset="utf-8">
 <title>CHROMATIC-X</title>
-<meta name="description" content="Give any photo the dark, grainy look of old black-and-white film. Free, open source, and your photo never leaves your device.">
+<meta name="description" content="Turn any photo into a dark, grainy film still. Free, private and open source.">
 <meta name="claude:search" content="CHROMATIC-X is an open-source photo tool that gives a picture an orthochromatic, heavily grained film look with a trace of color. Open a JPEG or camera RAW file, view each stage from ortho mix to thin negative to final, frame it at 1.37:1, blur the background, adjust sliders and save. Dark darkroom styling with a red accent. Also: film emulation, Double-X grain simulator, photo filter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:title" content="CHROMATIC-X: film that can’t see red">
-<meta property="og:description" content="Give any photo the dark, grainy look of old black-and-white film. Free, open source, and your photo never leaves your device.">
+<meta property="og:type" content="website"><meta property="og:title" content="CHROMATIC-X">
+<meta property="og:description" content="Turn any photo into a dark, grainy film still. Free, private and open source.">
 <meta property="og:url" content="https://z-brenner.github.io/chromatic-x/"><meta property="og:image" content="https://z-brenner.github.io/chromatic-x/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Three peasant women in an arch on a white tiled wall. Half the photo is in color with red blouses, and half is dark film where the red has turned black.">
+<meta property="og:image:alt" content="Three peasant women staring out of a dark, grainy film still.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+French+Canon:ital@0;1&family=IM+Fell+French+Canon+SC&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+French+Canon:ital@0;1&family=Geist:wght@400;500&display=swap">
 <style>
-:root{color-scheme:dark;--room:#141312;--raise:#2a2826;--pit:#080807;--line:#3d3a37;--ink:#f2f4f3;--dim:#b4b2ae;--red:#b8121d;--lamp:#e5303a;--tile:#f2f4f3;--black:#0b0a09;--fell:"IM Fell French Canon","Iowan Old Style",Georgia,serif}
+:root{color-scheme:dark;--room:#0b0b0b;--raise:#1d1d1c;--pit:#000;--line:#2a2a29;--ink:#eceae4;--dim:#a19f99;--lamp:#eceae4;--fell:"IM Fell French Canon","Iowan Old Style",Georgia,serif;--ui:Geist,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}html{scroll-behavior:smooth}
-body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;}
-h2{font:400 23px/1.2 var(--fell);margin:0}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.5 var(--ui);}
+h2{font:500 16px/1.3 var(--ui);margin:0}
 p{margin:0}a{color:inherit}
-button,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--raise);border:0;border-radius:0;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button,.file{font:500 16px/1.2 var(--ui);color:var(--ink);background:var(--raise);border:0;border-radius:0;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
 button:hover,.file:hover{filter:brightness(1.25)}
-.go{background:var(--red);color:#fff}
+.go{background:var(--ink);color:#0b0b0b}
 .file{position:relative}.file input{position:absolute;opacity:0;width:1px;height:1px}
 :focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default;filter:none}
 
 .app{display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:76px}
 header{display:flex;align-items:center;gap:12px;padding:8px 16px}
-.name{font:400 27px/1.2 "IM Fell French Canon SC",var(--fell);letter-spacing:.02em}.name button{all:unset;cursor:pointer}.name button:focus-visible{outline:3px solid #fff;outline-offset:3px}header .name{flex:1}
+.name{font:500 15px/1.2 var(--ui);letter-spacing:.09em}.name button{all:unset;cursor:pointer;padding:10px 0}.name button:focus-visible{outline:2px solid #fff;outline-offset:3px}header .name{flex:1}
 .acts{display:flex;gap:8px}
 .view{display:contents}
 .stage{position:sticky;top:0;z-index:2;background:var(--pit);overflow:hidden;height:44vh;min-height:220px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -52,26 +52,28 @@ header{display:flex;align-items:center;gap:12px;padding:8px 16px}
 @keyframes lamp{0%,72%{opacity:1}to{opacity:0}}
 
 .tools{background:var(--pit);display:flex;gap:6px;padding:8px 10px}
-.tools button{flex:1;padding:8px 6px;font-size:15px}
+.tools button{flex:1;padding:8px 6px;font-size:14px;background:none;color:var(--dim)}.tools button:hover{color:var(--ink);filter:none}
 .tools button[aria-pressed=true]{background:var(--ink);color:#161615}
 .film{overflow-x:auto;background:#050505;scrollbar-width:none}
 .film::-webkit-scrollbar{display:none}
-#looks{display:flex;gap:7px;width:max-content;min-width:100%;padding:17px 10px;background:linear-gradient(#050505,#050505) 0 14px/100% calc(100% - 28px) no-repeat,repeating-linear-gradient(90deg,#050505 0 7px,#5b5b57 7px 17px);background-clip:border-box;border:solid #050505;border-width:4px 0}
+#looks{display:flex;gap:8px;width:max-content;min-width:100%;padding:10px 12px 12px}
 #looks button{flex:1 0 100px;flex-direction:column;gap:5px;padding:0 0 3px;background:none;font-size:15px;color:#b3b2ac;border-radius:2px}
 #looks canvas{width:100%;height:66px;object-fit:cover;object-position:50% 35%;display:block;background:#181817}
 #looks button[aria-pressed=true]{color:#fff}
-#looks button[aria-pressed=true] canvas{outline:3px solid var(--lamp)}
+#looks canvas{opacity:.62;transition:opacity .2s}#looks button:hover canvas{opacity:.85}#looks button[aria-pressed=true] canvas{opacity:1;outline:2px solid var(--ink);outline-offset:-2px}
 
 .panel{padding:16px}
 #msg{font-size:15px;color:var(--dim)}
 .s{display:grid;grid-template-columns:1fr auto;margin-top:12px;font-weight:500}
 .s output{font-variant-numeric:tabular-nums;color:var(--dim);font-weight:400}
-.s input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--lamp);touch-action:pan-y}
+.s input{grid-column:1/-1;width:100%;height:34px;margin:0;touch-action:pan-y;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+.s input::-webkit-slider-runnable-track{height:2px;background:#444340}.s input::-moz-range-track{height:2px;background:#444340}
+.s input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-8px;border-radius:50%;background:var(--ink)}.s input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--ink)}
 .hint{font-size:15px;color:var(--dim);margin-top:10px}
 .panel>button{width:100%;margin-top:16px}
 details{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
 details+details{margin-top:10px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font:400 22px/1.2 var(--fell)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font:500 15px/1.2 var(--ui)}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:9px;height:9px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}
 details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
@@ -93,113 +95,74 @@ body.home .app,body:not(.home) #home{display:none}
 @media(min-width:900px){
  .wide{display:block}
  .app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px;height:100%;padding:0}
- header{grid-column:1/-1;padding:8px 20px}.name{font-size:30px}
+ header{grid-column:1/-1;padding:8px 20px}
  .view{display:flex;flex-direction:column;background:var(--pit)}.stage{position:relative;flex:1;height:auto;min-height:0}
  .tools{justify-content:center}.tools button{flex:0 1 auto;padding:8px 18px}
  #looks canvas{height:80px}
  .panel{overflow-y:auto;padding:14px 20px 30px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- home: white tile, black cloth, cardinal red ---------- */
-#home{background:#050505;color:var(--bone);--bone:#e8e4da;font:400 20px/1.5 var(--fell);overflow:hidden}#home p,#home h2{text-wrap:balance}
-#home a{color:inherit;text-underline-offset:3px}
-#home h1,#home h2{font-family:var(--fell);font-weight:400;margin:0;letter-spacing:-.015em}
-#home :focus-visible,#home .file:focus-within{outline:3px solid #fff;outline-offset:4px}
-.wall{background:radial-gradient(62% 78% at 50% 62%,#d9c9a026 0,#d9c9a00d 45%,#0000 70%),radial-gradient(95% 100% at 50% 55%,#0000 30%,#000d 100%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27288%27%20height%3D%27144%27%20viewBox%3D%270%200%20288%20144%27%3E%3Crect%20width%3D%27288%27%20height%3D%27144%27%20fill%3D%27%23060606%27/%3E%3Crect%20x%3D%270.8%27%20y%3D%270.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231b1c1d%27/%3E%3Cpath%20d%3D%27M1.5%201.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%2796.8%27%20y%3D%270.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%2317181a%27/%3E%3Cpath%20d%3D%27M97.5%201.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27192.8%27%20y%3D%270.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231e1f20%27/%3E%3Cpath%20d%3D%27M193.5%201.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27-47.2%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23151617%27/%3E%3Cpath%20d%3D%27M-46.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%2748.8%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231c1d1e%27/%3E%3Cpath%20d%3D%27M49.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27144.8%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23191a1b%27/%3E%3Cpath%20d%3D%27M145.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27240.8%27%20y%3D%2748.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23141516%27/%3E%3Cpath%20d%3D%27M241.5%2049.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%270.8%27%20y%3D%2796.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23181a1b%27/%3E%3Cpath%20d%3D%27M1.5%2097.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%2796.8%27%20y%3D%2796.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%231d1e1f%27/%3E%3Cpath%20d%3D%27M97.5%2097.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3Crect%20x%3D%27192.8%27%20y%3D%2796.8%27%20width%3D%2794.4%27%20height%3D%2746.4%27%20fill%3D%27%23161718%27/%3E%3Cpath%20d%3D%27M193.5%2097.2h93v1h-93z%27%20fill%3D%27%2334363a%27/%3E%3C/svg%3E") 50% 0/288px 144px}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:18px;padding:18px 24px}
-.top .name{font-size:23px}.top a{text-decoration:none;min-height:44px;display:flex;align-items:center}.top a:hover{text-decoration:underline}
-.arch{position:relative;overflow:hidden;border-radius:50vmax 50vmax 0 0;background:var(--black)}
-.arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.portal{border-radius:50vmax 50vmax 0 0;padding:14px 14px 0;background:var(--black);box-shadow:0 0 0 2px #cfc6b0,0 0 0 12px #0b0a09,0 0 0 13px #6b665a,0 0 120px 30px #d9c9a01f}
-#hero{display:grid;justify-items:center;text-align:center;padding:0 22px}
-#hero h1{font-size:clamp(62px,18.5vw,104px);line-height:.84;margin-top:2px}
-#hero h1 span{display:block}#hero h1 #word{display:inline}
-#word{color:color-mix(in srgb,#c8141f calc(var(--k,1)*100%),#050505)}
-#hero .say{max-width:19em;margin:18px 0}
-#home .go{font:400 24px/1.2 var(--fell);min-height:58px;padding:10px 30px 13px;background:#a30f19;color:#fff}
-#home .go:hover{background:#c8141f;filter:none}
-#hero .portal{width:min(100%,440px);margin-top:38px}
-#pic{height:auto;aspect-ratio:.74;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
-#pic img{pointer-events:none;object-position:50% 40%}#pic .b{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
-#line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:44px;margin-left:-22px}
-#line::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:#fff}
-#line::after{content:"";position:absolute;left:4px;bottom:9%;width:36px;height:36px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23b8121d' stroke-width='2.4'%3E%3Cpath d='M14 11l-7 7 7 7M22 11l7 7-7 7'/%3E%3C/svg%3E");transform:rotate(45deg) scale(.86);transform-origin:center}
-#line::after{background-image:none}#line i{position:absolute;left:4px;bottom:9%;width:36px;height:36px;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='%23b8121d' stroke-width='2.2'%3E%3Cpath d='M15 12l-6 6 6 6M21 12l6 6-6 6'/%3E%3C/svg%3E")}
-.floor{background:#050505;color:#b9b4a8;text-align:center;font-style:italic;font-size:18px;padding:16px 22px 18px;position:relative;z-index:1}
-.nave{background:#050505;color:var(--bone);padding:84px 24px 110px;text-align:center}
-.nave h2,.last h2{font-size:clamp(46px,7vw,96px);line-height:.95}
-.nave>p{max-width:32em;margin:20px auto 0;color:#c9ccca}
-.steps{list-style:none;margin:52px auto 0;padding:0;display:grid;gap:30px;max-width:1320px;text-align:left}
-.steps li{display:grid;grid-template-columns:116px 1fr;gap:18px;align-items:center}
-.steps .arch{aspect-ratio:.7}.steps .arch img{object-position:50% 30%}
-.steps b{font-weight:400;font-size:27px;line-height:1.1;display:block}.steps em{color:var(--lamp);font-size:25px;font-style:normal;display:block;line-height:1.2}
-.steps p{margin:6px 0 0;font-size:18px;line-height:1.4;color:#c0c4c2}
-.after{background:radial-gradient(80% 120% at 50% 0,#6d0a12,#38050a 60%,#1c0205);color:#f3e6df;padding:92px 24px 100px;text-align:center}
-.after p{max-width:27em;margin:0 auto;font-size:21px;line-height:1.5}
-.after .big{font-size:clamp(30px,4.3vw,58px);line-height:1.14;max-width:21em;letter-spacing:-.01em}
-.after .big+p{margin-top:34px}.after .fine{font-size:17px;margin-top:26px;color:#d9aba4}
-.last{padding:84px 24px 0;text-align:center}
-.last .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:46px auto 0;align-items:end}
-.last .trio button{display:block;padding:0;background:none;color:var(--bone);font:400 20px/1.2 var(--fell);text-align:center}
-.last .trio button:hover{filter:none}.trio .arch{aspect-ratio:.62;display:block;margin-top:0;transition:none}
-.trio .arch .b{clip-path:inset(0 100% 0 0);transition:clip-path .7s cubic-bezier(.5,0,.2,1)}
-.trio button:hover .arch .b,.trio button:focus-visible .arch .b{clip-path:inset(0 0 0 0)}
-.trio span.t{display:block;padding:0 0 12px}
-.last .own{display:grid;gap:14px;justify-items:center;padding:0 0 10px;margin-top:26px}
-footer{background:#050505;color:#aaa69b;font-size:17px;line-height:1.5;padding:40px 24px 50px;text-align:center}footer p{max-width:46em;margin:0 auto 12px}
-#wait{position:fixed;inset:0;display:grid;place-items:center;background:#120202ed;color:#ffd9d6;font:400 30px/1.3 var(--fell);text-align:center;padding:24px;z-index:8}body:not(.home) #wait{display:none}
+/* ---------- home: one frame, black, quiet ---------- */
+#home{background:#000;color:var(--ink);font:400 17px/1.55 var(--ui)}
+#home h1,#home h2{font:400 clamp(38px,4.6vw,68px)/1.04 var(--fell);letter-spacing:-.012em;margin:0;text-wrap:balance}
+#home p{text-wrap:pretty}#home a{color:inherit;text-decoration-color:#6b6964;text-underline-offset:4px}#home a:hover{text-decoration-color:currentColor}
+#home button:hover,#home .file:hover{filter:none}
+#hero{position:relative;height:100svh;min-height:540px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;-webkit-touch-callout:none}
+#hero picture,#hero picture img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hero picture img{object-fit:cover;object-position:50% 30%;user-select:none;-webkit-user-drag:none}
+#tint{opacity:0;transition:opacity .55s}#hero.raw #tint{opacity:1}#hero.first #tint{transition:opacity 2.8s cubic-bezier(.5,0,.3,1)}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#0000 20%,#0000 42%,#000b 76%,#000);pointer-events:none}
+#hero>div{position:relative;z-index:1;padding:22px clamp(20px,3.4vw,52px)}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:15px}.bar a{padding:10px 0;text-decoration:none}
+.lead{display:grid;gap:26px;padding-bottom:max(30px,env(safe-area-inset-bottom))!important}
+.lead p{margin:14px 0 0;max-width:30em;color:#d0cec7}
+.cta{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap}
+#home .go{font:500 16px/1 var(--ui);min-height:52px;padding:0 26px;background:var(--ink);color:#0b0b0b;transition:background-color .2s}#home .go:hover{background:#fff}
+#home .txt{background:none;padding:0;min-height:44px;font-weight:400;color:#d0cec7;border-bottom:0}#home .txt:hover{color:#fff}
+.sec{padding:clamp(76px,9.5vw,140px) clamp(20px,3.4vw,52px) 0;max-width:1500px;margin:0 auto}
+.work{display:grid;gap:34px}.work .in{max-width:34em;color:#c4c2bb;margin:18px 0 0}
+.shot{position:relative;aspect-ratio:1.37;background:#0b0b0b;overflow:hidden}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}.shot img.on{opacity:1}
+.list{list-style:none;margin:0;padding:0}.list li{border-top:1px solid #262625}.list li:last-child{border-bottom:1px solid #262625}
+.list button{width:100%;display:block;text-align:left;background:none;padding:17px 0;font:500 17px/1.35 var(--ui);color:#8f8d87;transition:color .2s}
+.list button:hover,.list button[aria-expanded=true]{color:var(--ink)}
+.list span{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s;font-weight:400;font-size:16px;line-height:1.5;color:#b4b2ab}.list span>i{font-style:normal;overflow:hidden;visibility:hidden}.list button[aria-expanded=true] span{grid-template-rows:1fr}.list button[aria-expanded=true] span>i{visibility:visible;padding-top:5px}
+.tri{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px}
+.tri button{display:block;padding:0;background:none;text-align:left;font-weight:400;font-size:15px;color:#b4b2ab}.tri button:hover{color:var(--ink)}
+.tri img{width:100%;aspect-ratio:1.19;object-fit:cover;display:block;margin-bottom:10px;opacity:.86;transition:opacity .25s}.tri button:hover img{opacity:1}
+.end{display:grid;gap:36px;padding-bottom:60px}.end p{max-width:36em;color:#c4c2bb;margin:0}.end p+p{margin-top:14px}
+.end footer{font-size:14px;color:#8f8d87;display:flex;flex-wrap:wrap;gap:8px 26px;border-top:1px solid #262625;padding-top:22px;margin-top:20px}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#000e;font-size:18px;text-align:center;padding:24px;z-index:8}body:not(.home) #wait{display:none}
 @media(min-width:900px){
- #hero{grid-template:auto auto 1fr/1fr auto 1fr;column-gap:clamp(24px,3.4vw,64px);height:calc(100svh - 136px);min-height:560px;align-items:start;padding:0 3vw}
- #hero h1{display:contents;font-size:clamp(76px,10.4vw,178px)}
- #hero h1 span{line-height:.82;letter-spacing:-.03em;grid-row:1;padding-top:7vh}
- #hero h1 .l{grid-column:1;justify-self:end;text-align:right}#hero h1 .rr{grid-column:3;justify-self:start;text-align:left}
- #hero h1 span span{padding:0}
- #hero .portal{grid-column:2;grid-row:1/4;width:auto;height:100%;margin:0;align-self:end}
- #pic{height:100%;aspect-ratio:auto;width:min(34vw,calc((100svh - 150px)*.7))}
- #hero .say{grid-column:1;grid-row:2;justify-self:end;text-align:right;margin:34px 0 0;font-size:22px;line-height:1.4;max-width:15.5em}
- #hero .act{grid-column:3;grid-row:2;justify-self:start;text-align:left;margin-top:34px}
- #hero .act p{font-size:18px;line-height:1.4;margin-top:14px;max-width:17em}
- .floor{padding:17px}
- .nave{padding:120px 40px 140px}
- .steps{grid-template-columns:repeat(5,1fr);gap:26px;margin-top:70px}.steps li{display:block;text-align:center}
- .steps em{margin-top:18px}
- .after{padding:130px 40px 140px}.last{padding-top:120px}.last .trio{gap:44px}
+ .lead{grid-template-columns:1fr auto;align-items:end;padding-bottom:44px!important}.lead h1{max-width:13em}
+ .work{grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:40px clamp(36px,5vw,84px);align-items:end}.work .top2{grid-column:1/-1}
+ .tri{gap:18px}.end{grid-template-columns:1fr 1.4fr}.end footer{grid-column:1/-1}
 }
-@media(max-width:899px){#hero br.w{display:none}#hero .act{order:3}#hero .portal{order:4}#hero .act p{display:none}.last .trio{gap:10px}.last .trio button{font-size:17px}}
+@media(max-width:899px){.shot{margin:0 -20px}.work{gap:24px}}
 </style></head><body class="home">
 <div id="home">
-<div class="wall">
-<nav class="top" aria-label="Page"><a href="#works">How it works</a><div class="name">Chromatic-X</div><a href="https://github.com/z-brenner/chromatic-x">Source code</a></nav>
-<div id="hero">
-<h1><span class="l">Film<br>that can’t</span> <span class="rr">see<br class="w"> <span id="word">red</span></span></h1>
-<p class="say">Give any photo the dark, grainy look of old black-and-white film.</p>
-<div class="act"><label class="file go">Choose a photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label><p>Free, with no sign-up. Your photo stays on your device.</p></div>
-<div class="portal"><div class="arch" id="pic"><img src="home/after.webp" alt="Three peasant women holding plates of berries. On film, their red blouses have turned black."><img class="b" src="home/before.webp" alt="The same photo in color, with bright red blouses."><div id="line" role="slider" tabindex="0" aria-label="Color to film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div></div></div>
-</div></div>
-<div class="floor">Drag to compare</div>
-<section class="nave" id="works"><h2>How it works</h2>
-<p>Old orthochromatic film couldn’t see red light, so reds came out black and skin looked darker and rougher. CHROMATIC-X recreates that in five steps.</p>
-<ol class="steps">
-<li><div class="arch"><img loading="lazy" src="home/red-gone.webp" alt="The photo in black and white with the red blouses dark"></div><div><em>I</em><b>Remove the red</b><p>The picture is made from green and blue light only.</p></div></li>
-<li><div class="arch"><img loading="lazy" src="home/thin.webp" alt="The photo as a pale gray negative"></div><div><em>II</em><b>Put it on film</b><p>It’s recorded on a simulated Kodak Double-X negative at low contrast.</p></div></li>
-<li><div class="arch"><img loading="lazy" src="home/stretched.webp" alt="The photo at full contrast with heavy grain"></div><div><em>III</em><b>Restore contrast</b><p>Bringing the contrast back up also brings out the grain.</p></div></li>
-<li><div class="arch"><img loading="lazy" src="home/color.webp" alt="A violently saturated color version"></div><div><em>IV</em><b>Add a little color</b><p>A very saturated copy is mixed back in at 8%.</p></div></li>
-<li><div class="arch"><img loading="lazy" src="home/print.webp" alt="The finished dark film print"></div><div><em>V</em><b>Print it dark</b><p>The final print is dark, with a slight cold tint.</p></div></li>
-</ol></section>
-<section class="after"><p class="big">Inspired by Robert Eggers’ <i>Werwulf</i></p>
-<p>Cinematographer Jarin Blaschke shot the movie on color film, removed the red, and recorded the result onto black-and-white film. Then he mixed a little of the color back in. <span style="white-space:nowrap">CHROMATIC-X</span> recreates that process for your own photos, using his interviews, Kodak’s film data and released stills.</p>
-<p class="fine">The design of this page is a nod to Ken Russell’s <i>The Devils</i>. <span style="white-space:nowrap">CHROMATIC-X</span> isn’t affiliated with either movie or with Kodak.</p></section>
-<section class="last wall"><h2>Try a sample</h2>
-<div class="trio">
-<button data-try="spinner"><span class="t">Woman spinning, 1910</span><span class="arch"><img loading="lazy" src="home/spinner-film.webp" alt=""><img class="b" loading="lazy" src="home/spinner.webp" alt="A woman spinning yarn on the steps of a log house"></span></button>
-<button data-try="sisters"><span class="t">Peasant women, 1909</span><span class="arch"><img loading="lazy" src="home/after.webp" alt=""><img class="b" loading="lazy" src="home/before.webp" alt="Three women with plates of berries"></span></button>
-<button data-try="artvin"><span class="t">Armenian woman, Artvin</span><span class="arch"><img loading="lazy" src="home/artvin-film.webp" alt=""><img class="b" loading="lazy" src="home/artvin.webp" alt="A woman in a crimson velvet skirt in a wood"></span></button></div></section>
-<footer><p style="margin-bottom:26px"><button class="go" data-open>Choose a photo</button></p>
-<p>Sample photos by Sergei Prokudin-Gorskii, from the Library of Congress. Public domain.</p>
-<p>CHROMATIC-X is free and open source. <a href="https://github.com/z-brenner/chromatic-x">Source code</a>, <a href="LICENSE.txt">license</a> and <a href="NOTICE.txt">credits</a>.</p></footer>
+<section id="hero">
+<picture><source media="(max-aspect-ratio:1/1)" srcset="home/film-tall.webp"><img src="home/film-wide.webp" alt="Three peasant women stare at the camera in a dark, grainy film still." draggable="false"></picture>
+<picture id="tint"><source media="(max-aspect-ratio:1/1)" srcset="home/color-tall.webp"><img src="home/color-wide.webp" alt="" draggable="false"></picture>
+<div class="bar"><span class="name">CHROMATIC-X</span><a href="https://github.com/z-brenner/chromatic-x">GitHub</a></div>
+<div class="lead"><div><h1>Turn any photo into a dark, grainy film still.</h1><p>Inspired by the look of Robert Eggers’ <i>Werwulf</i>. Free, and your photo stays on your device.</p></div>
+<div class="cta"><label class="file go">Choose a photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label><button class="txt" id="raw" aria-pressed="false">See the original</button></div></div>
+</section>
+<section class="sec work" id="works">
+<div class="top2"><h2>How it works</h2><p class="in">Early black-and-white film couldn’t see red. Lips, rust and red cloth all came out nearly black. CHROMATIC-X rebuilds that look in five steps.</p></div>
+<div class="shot" role="img" aria-label="The photo at the selected step"><img src="home/step-1.webp" alt="" loading="lazy" class=on><img src="home/step-2.webp" alt="" loading="lazy"><img src="home/step-3.webp" alt="" loading="lazy"><img src="home/step-4.webp" alt="" loading="lazy"><img src="home/step-5.webp" alt="" loading="lazy"></div>
+<ol class="list"><li><button data-s="1" aria-expanded="true">Remove the red<span><i>Only green and blue light are kept. Red cloth turns black, and skin turns darker and rougher.</i></span></button></li><li><button data-s="2" aria-expanded="false">Expose the negative<span><i>The picture is recorded on simulated Kodak Double-X film, squeezed into about half its usual range.</i></span></button></li><li><button data-s="3" aria-expanded="false">Restore the contrast<span><i>Stretching it back out brings up the grain, and the texture in hair, skin and cloth.</i></span></button></li><li><button data-s="4" aria-expanded="false">Add a trace of color<span><i>A very saturated copy is blended back in at 8%.</i></span></button></li><li><button data-s="5" aria-expanded="false">Print it dark<span><i>Whites are held down to gray, and the frame turns slightly cold.</i></span></button></li></ol>
+</section>
+<section class="sec"><h2>Try a sample</h2>
+<div class="tri">
+<button data-try="spinner"><img src="home/spinner.webp" alt="" loading="lazy">Woman spinning yarn, 1910</button>
+<button data-try="artvin"><img src="home/artvin.webp" alt="" loading="lazy">Armenian woman in Artvin</button></div></section>
+<section class="sec end"><h2>Inspired by <i>Werwulf</i></h2>
+<div><p>Cinematographer Jarin Blaschke shot <i>Werwulf</i> on color film, removed the red, and ran the picture through black-and-white Double-X before letting a little color back in. CHROMATIC-X is an independent recreation, built from his interviews, Kodak’s film data and released stills.</p>
+<p>It’s free and open source. It isn’t affiliated with the film or with Kodak.</p></div>
+<footer><a href="https://github.com/z-brenner/chromatic-x">Source code</a><a href="LICENSE.txt">License</a><a href="NOTICE.txt">Credits</a><span>Sample photos: Sergei Prokudin-Gorskii, Library of Congress</span></footer></section>
 <div id="wait" role="status" hidden></div></div>
 <div class="app">
-<header><div class="name" id="brand"><button id="back" title="Back to the start page">Chromatic-X</button></div>
+<header><div class="name" id="brand"><button id="back" title="Back to the start page">CHROMATIC-X</button></div>
 <div class="acts"><button data-open>Open photo</button><button id="save" class="go">Save photo</button></div></header>
 <section class="view" aria-label="Photo">
 <div class="stage" id="stage"><canvas id="big" role="img" aria-label="Your photo with the film look"></canvas><canvas id="orig" aria-hidden="true" hidden></canvas><div id="lamp"></div>
@@ -485,15 +448,11 @@ bar.onkeydown=e=>{const d={ArrowLeft:-.02,ArrowRight:.02,Home:-1,End:1}[e.key];i
  st.onpointercancel=()=>{d=null;wipe=false;clearTimeout(t);if(held){held=false;draw()}};
  st.onpointerup=st.onpointercancel; st.oncontextmenu=e=>e.preventDefault()}
 // ---------- home page ----------
-{const pic=$('pic'),line=$('line');let x=.5,down=false,sweep=0;
- const put=v=>{x=clamp(v,0,1);pic.style.setProperty('--x',x*100+'%');line.setAttribute('aria-valuenow',Math.round(x*100));const k=clamp((x-.12)/.3,0,1);$('word').style.setProperty('--k',k*k*(3-2*k))}; // the film can't see red, so the word fades too
- const to=e=>{const b=pic.getBoundingClientRect();put((e.clientX-b.left)/b.width)};
- pic.onpointerdown=e=>{sweep=0;down=true;pic.setPointerCapture(e.pointerId);to(e)};pic.onpointermove=e=>{if(down)to(e)};pic.onpointerup=pic.onpointercancel=()=>down=false;pic.ondragstart=e=>e.preventDefault();
- line.onkeydown=e=>{const d={ArrowLeft:-.03,ArrowRight:.03,Home:-1,End:1}[e.key];if(d){e.preventDefault();sweep=0;put(x+d)}};
- // Once, on arrival: the color drains to film, then comes halfway back.
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches){put(1);const go=()=>{const id=sweep=performance.now(),ez=q=>q<.5?4*q*q*q:1-(2-2*q)**3/2;const f=t=>{if(sweep!==id)return;const a=(t-id-700)/2100,b=(t-id-3300)/1300;put(b>0?.5*ez(clamp(b,0,1)):1-ez(clamp(a,0,1)));if(b<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
-  Promise.all([...pic.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(go)}
-}
+{const h=$('hero'),b=$('raw');const show=on=>{h.classList.toggle('raw',on);b.setAttribute('aria-pressed',on);b.textContent=on?'See the film version':'See the original'};
+ b.onclick=()=>{h.classList.remove('first');show(!h.classList.contains('raw'))};
+ // Once, on arrival: the color drains out of the photo.
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){h.classList.add('raw');Promise.all([...h.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>setTimeout(()=>{if(b.getAttribute('aria-pressed')==='true')return;h.classList.add('first');show(false);setTimeout(()=>h.classList.remove('first'),3000)},900))}
+ const all=[...document.querySelectorAll('.list button')],im=document.querySelectorAll('.shot img');const pick=n=>{all.forEach((x,i)=>x.setAttribute('aria-expanded',i===n));im.forEach((x,i)=>{x.loading='eager';x.classList.toggle('on',i===n)})};all.forEach((x,i)=>x.onclick=()=>pick(i))}
 $('back').onclick=()=>{home=true;run++;document.body.classList.add('home');scrollTo(0,0)};
 // ---------- loading ----------
 const busy=t=>{for(const i of['busy','wait']){$(i).hidden=!t;$(i).textContent=t||''}}, say=t=>$('msg').textContent=t, tick=()=>new Promise(r=>setTimeout(r,30));

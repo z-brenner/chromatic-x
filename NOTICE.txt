@@ -15,8 +15,8 @@ Third-party components
 - MODNet, 8-bit ONNX conversion, person cutout. Apache-2.0. https://huggingface.co/Xenova/modnet and https://github.com/ZHKKKe/MODNet
 - SilverGrain, the crystal grain model, adapted to JavaScript. AGPL-3.0. https://github.com/kjerk/silvergrain
   The model is from A. Newson, N. Faraj, J. Delon and B. Galerne, "Realistic Film Grain Rendering", Image Processing On Line, 2017.
-- Barlow and IM Fell French Canon typefaces. SIL Open Font License 1.1.
-- sample-sisters.jpg, sample-spinner.jpg, sample-artvin.jpg, social.jpg and the pictures in home/ and docs/ use photographs
+- Geist and IM Fell French Canon typefaces. SIL Open Font License 1.1.
+- sample-spinner.jpg, sample-artvin.jpg, social.jpg and the pictures in home/ and docs/ use photographs
   by Sergei Mikhailovich Prokudin-Gorskii (1863-1944), Library of Congress, by way of Wikimedia Commons. Public domain.
 
 Data

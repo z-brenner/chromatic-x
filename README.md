@@ -1,8 +1,8 @@
-<p align="center"><a href="https://z-brenner.github.io/chromatic-x/"><img src="docs/banner.jpg" alt="Film that can't see red. Three women in an arch, half in color with red blouses and half on dark film where the red has turned black."></a></p>
+<p align="center"><a href="https://z-brenner.github.io/chromatic-x/"><img src="docs/banner.jpg" alt="Turn any photo into a dark, grainy film still. Three peasant women stare at the camera."></a></p>
 
 <h1 align="center">CHROMATIC-X</h1>
 
-<p align="center">Give any photo the dark, grainy look of old black-and-white film.<br>Free, open source, and your photos stay on your device.</p>
+<p align="center">Turn any photo into a dark, grainy film still.<br>Free, open source, and your photo stays on your device.</p>
 
 <p align="center"><a href="https://z-brenner.github.io/chromatic-x/"><b>Open the app</b></a></p>
 
@@ -20,27 +20,27 @@ These use the default Daylight look with no adjustments.
 
 ## How it works
 
-Old orthochromatic film couldn't see red light, so reds came out black and skin looked darker and rougher. CHROMATIC-X recreates that in five steps.
+Early black-and-white film couldn't see red. Lips, rust and red cloth all came out nearly black. CHROMATIC-X rebuilds that look in five steps.
 
-![The five steps, shown in arches](docs/steps.jpg)
+![The five steps, side by side](docs/steps.jpg)
 
 | Step | What happens |
 |---|---|
-| 1. Remove the red | The picture is made from green and blue light only. |
-| 2. Put it on film | It's recorded on a simulated Kodak Double-X negative, using about half the normal tonal range. |
-| 3. Restore contrast | Bringing the contrast back up also brings out the grain. |
-| 4. Add a little color | A copy at 250% saturation is mixed back in at 8%. |
-| 5. Print it dark | The final print is dark, with a slight cold tint. |
+| 1. Remove the red | Only green and blue light are kept. Red cloth turns black, and skin turns darker and rougher. |
+| 2. Expose the negative | The picture is recorded on simulated Kodak Double-X film, squeezed into about half its usual range. |
+| 3. Restore the contrast | Stretching it back out brings up the grain, and the texture in hair, skin and cloth. |
+| 4. Add a trace of color | A copy at 250% saturation is blended back in at 8%. |
+| 5. Print it dark | Whites are held down to gray, and the frame turns slightly cold. |
 
 Before step 1, the app adapts to your photo. It corrects the color of the light, sets the exposure, brightens faces and shadows, and sharpens soft photos so hair, skin and cloth keep the texture of real film.
 
 ## Inspired by *Werwulf*
 
-The process follows what cinematographer Jarin Blaschke has described for Robert Eggers' film *Werwulf*. He shot in color, removed the red, recorded the result onto black-and-white film, and mixed a little of the color back in. The site design is a nod to Ken Russell's *The Devils*.
+The process follows what cinematographer Jarin Blaschke has described for Robert Eggers' film *Werwulf*. He shot in color, removed the red, recorded the result onto black-and-white film, and mixed a little of the color back in.
 
 ## Features
 
-![The editor, with a before and after slider and a film strip of looks](docs/editor.png)
+![The editor, with a before and after slider and a row of looks](docs/editor.png)
 
 - Seven looks, previewed live on your own photo: Daylight, Low sun, Dusk, Interior, Firelight, Moonlight and Silver print
 - JPEG, PNG, WebP and about 40 camera RAW formats
@@ -94,4 +94,4 @@ Sample photos are by Sergei Prokudin-Gorskii, from the Library of Congress, in t
 
 Copyright (C) 2026 Zachary Brenner. Licensed under the [GNU Affero General Public License](LICENSE.txt), version 3 or later.
 
-CHROMATIC-X is not affiliated with or endorsed by Kodak or the makers of *Werwulf* or *The Devils*.
+CHROMATIC-X is not affiliated with or endorsed by Kodak or the makers of *Werwulf*.
