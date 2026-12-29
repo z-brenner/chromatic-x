@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<!-- CHROMATIC-X. Copyright (C) 2026 Zachary Brenner. AGPL-3.0-or-later, see LICENSE.txt and NOTICE.txt. -->
+<html lang="en"><head><meta charset="utf-8">
+<title>CHROMATIC-X</title>
+<meta name="claude:search" content="CHROMATIC-X is an open-source photo tool that gives a picture an orthochromatic, heavily grained film look with a trace of color. Open a JPEG or camera RAW file, view each stage from ortho mix to thin negative to final, frame it at 1.37:1, blur the background, adjust sliders and save. Dark darkroom styling with a red accent. Also: film emulation, Double-X grain simulator, photo filter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#191919;--pit:#0e0e0e;--line:#3b3b3b;--ink:#ececea;--dim:#adadaa;--red:#e5392c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,.file{font:500 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:#2b2b2b;border:0;border-radius:4px;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.file:hover{background:#383838}
+button[aria-pressed=true]{background:var(--ink);color:#141414}
+.go{background:var(--red);color:#fff}.go:hover{background:#c72e22}
+:focus-visible,.file:focus-within{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px}
+header h1{font-size:32px;flex:1 1 0}
+@media(max-width:480px){header{gap:8px}header h1{font-size:23px}header button,header .file{padding:10px 12px}}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+.view{background:var(--pit);position:sticky;top:0;z-index:2}
+.stage{position:relative;height:46vh;min-height:230px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage.px{cursor:grab;touch-action:none}
+#big{max-width:100%;max-height:100%;display:block}
+#tag{position:absolute;left:10px;bottom:10px;background:#000b;padding:3px 9px;border-radius:3px;font-size:14px;pointer-events:none}
+#busy{position:absolute;inset:0;display:grid;place-items:center;background:#000a;text-align:center;padding:20px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 16px}
+.strip button{flex:1 0 86px;flex-direction:column;gap:4px;padding:4px;background:none;font-size:14px;color:var(--dim);justify-content:flex-start}
+.strip canvas{width:100%;height:56px;object-fit:cover;border-radius:2px;display:block}
+.strip button[aria-pressed=true]{color:#fff;background:none}
+.strip button[aria-pressed=true] canvas{outline:3px solid var(--red)}
+@media(max-height:560px) and (max-width:899px){.view{position:static}}
+@media(min-width:900px){
+ main{grid-template-columns:minmax(0,1fr) 370px;height:calc(100vh - 68px)}
+ .view{display:flex;flex-direction:column;height:100%}.stage{flex:1;height:auto}
+ .panel{overflow-y:auto}}
+</style>
+<header><h1>CHROMATIC-X</h1>
+<label class="file">Open photo<input id="file" type="file" accept="image/*,.dng,.cr2,.cr3,.nef,.nrw,.arw,.raf,.orf,.rw2,.pef,.srw,.3fr,.iiq,.erf"></label>
+<button id="save" class="go">Save result</button></header>
+<main>
+<section class="view" aria-label="Preview">
+<div class="stage" id="stage"><canvas id="big" role="img" aria-label="Processed photo"></canvas><div id="tag"></div><div id="busy" role="status" hidden></div></div>
+<div class="strip" id="strip"></div>
+</section>
+<style>
+.panel{padding:16px 16px 40px}
+.panel p{margin:0;color:var(--dim);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto}
+#msg{color:var(--ink);padding-bottom:14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:20px 0 0;padding:16px 0 0}
+fieldset h2{font-size:24px;margin-bottom:4px}
+.s{display:grid;grid-template-columns:1fr auto;margin-top:12px;font-weight:500}
+.s output{font-variant-numeric:tabular-nums;color:var(--dim)}
+.s input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--red)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;min-height:32px;font-weight:600}
+details p{margin-top:8px}
+#saved img{max-width:100%;margin-top:10px}
+</style>
+<section class="panel" aria-label="Controls">
+<p id="msg" role="status">This is a sample drawing. Open a photo to replace it. Your photo is processed on this device and is never uploaded.</p>
+<div class="row" id="presets"></div>
+<div class="row" style="margin-top:8px"><button id="zoom" aria-pressed="false">Actual pixels</button><button id="crop" aria-pressed="false">Crop to 1.37:1</button><button id="reset">Reset</button></div>
+<div id="saved"></div>
+<div id="ctl"></div>
+<details><summary>What is documented and what is a guess</summary>
+<p>From the cinematographer's interviews: red removed completely, equal green and blue in daylight, green only for firelight, about half the usual tonal scale on the Double-X negative, color at 250% saturation mixed in at 8%.</p>
+<p>From Kodak's Double-X data sheet: contrast (gamma 0.66) and grain (rms 14), then corrected to match the stills. Estimated by eye: the film's toe, fog, lens glow, vignette, the moonlight mix, background blur and the blend method. Tone, color cast and grain were measured from eleven released stills: daylight, dusk, interior, firelight and moonlight. Those are compressed web images, and Low sun has no matching still. This simulates the film-out. It is not a measured profile of Kodak Double-X.</p>
+<p>RAW files are decoded with <a style="color:inherit" href="https://github.com/ybouane/flashraw">FlashRaw</a>, up to 4,096 pixels on the long side. Small photos are enlarged before grain is added. If a camera isn't supported, the full-size preview stored inside the RAW file is used and you'll see a note.</p></details>
+<details><summary>Open source</summary><p>CHROMATIC-X is free software under the GNU Affero GPL, version 3 or later, with no warranty. The source is at <a style="color:inherit" href="https://github.com/z-brenner/chromatic-x">github.com/z-brenner/chromatic-x</a>. Read the <a style="color:inherit" href="LICENSE.txt">license</a> and the <a style="color:inherit" href="NOTICE.txt">credits for the parts it uses</a>. It isn't affiliated with Kodak or the makers of the film.</p></details>
+</section></main>
+<script>
+{
+const $=i=>document.getElementById(i), clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// Eastman Double-X 5222, Kodak publication H-1-5222: gamma 0.66 at 6.5 minutes, base density about 0.2,
+// diffuse rms granularity 14 (density 1.0, 48 micron aperture). The toe width is an estimate.
+const XX={gamma:.66,base:.2,rms:.014,aperture:48,toe:.16,start:-.05,frame:22000,range:Math.log10(201)};
+const xx=h=>XX.gamma*XX.toe*Math.log1p(Math.exp(h/XX.toe)); // density above base for log exposure h
+const FIT=[4.0,4.0,2.79,1.23,1.11,0.94,0.71,0.44,0.54]; // correction to the calculated grain, from shadows to highlights, measured from released stills
+const phone=matchMedia('(pointer:coarse)').matches, MAX=phone?3200:4096;
+// ---------- settings ----------
+const S=[
+ {h:'Ortho mix',d:'Red light is discarded. Skin, lips and blood darken; blue eyes and sky brighten.'},
+ {k:'exp',n:'Exposure',a:-3,b:3,s:.05,f:v=>(v>0?'+':'')+v.toFixed(2)+' stops'},
+ {k:'blue',n:'Green to blue balance',a:0,b:100,s:1,f:v=>(100-v)+' / '+v},
+ {k:'red',n:'Red let back in',a:0,b:60,s:1,f:v=>v+'%'},
+ {k:'con',n:'Contrast before film',a:60,b:180,s:1,f:v=>v+'%'},
+ {k:'blk',n:'Shadow depth',a:0,b:100,s:1,f:v=>v},
+ {h:'Double-X film-out',d:'Recorded thin, then stretched back. Less scale means more grain and weaker blacks.'},
+ {k:'scale',n:'Tonal scale used',a:20,b:100,s:1,f:v=>v+'%'},
+ {k:'expand',n:'Expansion afterwards',a:50,b:130,s:1,f:v=>v+'%'},
+ {k:'grain',n:'Grain strength',a:0,b:250,s:1,f:v=>v+'%'},
+ {k:'size',n:'Grain size',a:50,b:250,s:1,f:v=>v+'%'},
+ {k:'fog',n:'Base fog',a:0,b:100,s:1,f:v=>v},
+ {k:'mid',n:'Midtone steepness',a:0,b:100,s:1,f:v=>v},
+ {h:'Color layer',d:'An oversaturated copy, mixed in faintly so the film texture stays dominant.'},
+ {k:'sat',n:'Layer saturation',a:0,b:400,s:5,f:v=>v+'%'},
+ {k:'mix',n:'Amount mixed in',a:0,b:40,s:1,f:v=>v+'%'},
+ {h:'Vintage lens',d:'Bright areas bleed into dark ones, and the corners go soft and dim. Background blur is for photos of people. It loads a 21 MB cutout model once, and runs on this device.'},
+ {k:'glow',n:'Glow',a:0,b:100,s:1,f:v=>v},
+ {k:'soft',n:'Softness',a:0,b:100,s:1,f:v=>v},
+ {k:'dof',n:'Background blur',a:0,b:100,s:1,f:v=>v},
+ {k:'vig',n:'Vignette',a:0,b:100,s:1,f:v=>v},
+ {h:'Final print',d:'The finished film is printed dark, so even white sky lands at gray.'},
+ {k:'dens',n:'Print density',a:0,b:100,s:1,f:v=>v},
+ {k:'tint',n:'Cold to amber',a:-100,b:100,s:1,f:v=>v<0?'cold '+-v:v>0?'amber '+v:'neutral'},
+ {k:'hue',n:'Cold hue, green to blue',a:0,b:100,s:1,f:v=>v},
+ {k:'blow',n:'Blown-out light sources',a:0,b:100,s:1,f:v=>v},
+ {h:'Film frame',d:'Used when the 1.37:1 crop is on.'},
+ {k:'fz',n:'Frame size',a:35,b:100,s:1,f:v=>v+'%'},
+ {k:'fx',n:'Left to right',a:0,b:100,s:1,f:v=>v},
+ {k:'fy',n:'Top to bottom',a:0,b:100,s:1,f:v=>v}];
+const FR=['fz','fx','fy'], KEEP=['fz','fx','fy','dof'];
+const BASE={exp:.2,blue:50,red:0,con:108,blk:28,scale:50,expand:100,grain:100,size:55,fog:75,mid:45,sat:250,mix:8,glow:25,soft:38,dof:0,vig:45,dens:65,tint:-30,hue:0,blow:0,fz:100,fx:50,fy:40};
+const PRE={Daylight:{},'Low sun':{exp:.55,scale:55,blk:26,tint:-20},Dusk:{exp:-.2,dens:78,tint:-78,hue:40,mix:7},Interior:{exp:-.7,blk:50,dens:62,glow:55,blow:100,fog:25},Firelight:{blue:0,exp:-.2,blk:42,vig:55,dens:80,tint:90,fog:30},Moonlight:{blue:65,exp:-.7,mix:1,blk:35,dens:92,tint:-22,hue:75,vig:55,fog:25},'Silver print':{exp:0,con:112,blk:50,size:100,grain:70,fog:25,mid:55,glow:0,soft:0,vig:35,dens:0,tint:0}};
+let P={...BASE}, pre='Daylight', crop=false, zoom=false, view=6;
+try{const o=JSON.parse(localStorage.getItem('rbfl')||'null');if(o)restore(o)}catch{}
+function restore(o){const old=!('dens' in (o.P||{}));pre=o.pre in PRE?o.pre:'';crop=!!o.crop; P={...BASE,...PRE[pre]}; if(old&&pre)return; // saved before the print controls existed: reapply the preset
+ for(const k in BASE)if(Number.isFinite(o.P?.[k]))P[k]=o.P[k]; if(old)P.dens=P.tint=P.glow=P.soft=0}
+const state=()=>({P,pre,crop});
+const keep=()=>{try{localStorage.setItem('rbfl',JSON.stringify(state()))}catch{}};
+// ---------- color tables ----------
+const enc=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055, dec=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+const DEC=new Uint16Array(256).map((_,i)=>Math.round(dec(i/255)*65535)), K=200, LK=Math.log(K+1), N=8191;
+// ---------- grain: two wrapping noise tiles of different size, so no visible repeat ----------
+const tiles={};
+function tile(n,sig,seed){
+ const key=n+'_'+sig.toFixed(2); if(tiles[key])return tiles[key];
+ let s=seed; const rnd=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ let a=new Float32Array(n*n); for(let i=0;i<a.length;i++)a[i]=rnd()+rnd()+rnd()+rnd()-2;
+ const r=Math.max(1,Math.ceil(sig*3)), w=[]; for(let i=-r;i<=r;i++)w.push(Math.exp(-(i*i)/(2*sig*sig)));
+ for(let p=0;p<2;p++){const b=new Float32Array(n*n);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0;for(let i=-r;i<=r;i++)v+=w[i+r]*a[p?((y+i+n)%n)*n+x:y*n+(x+i+n)%n];b[y*n+x]=v} a=b}
+ let q=0; for(const v of a)q+=v*v; q=1/Math.sqrt(q/a.length); for(let i=0;i<a.length;i++)a[i]*=q;
+ const ks=Object.keys(tiles); if(ks.length>7)delete tiles[ks[0]];
+ return tiles[key]=a}
+// ---------- lens maps: small blurred copies of the picture, sampled smoothly for glow and softness ----------
+function blurMap(s,L,sig){const m=shrink(s,L),{w,h}=m,n=Math.ceil(sig*3),k=[];let a=Float32Array.from(m.d),t=0;for(let i=-n;i<=n;i++){k.push(Math.exp(-i*i/(2*sig*sig)));t+=k[i+n]}
+ for(const[dx,dy]of[[1,0],[0,1]]){const b=new Float32Array(a.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<3;c++){let v=0;for(let i=-n;i<=n;i++)v+=k[i+n]*a[(clamp(y+dy*i,0,h-1)*w+clamp(x+dx*i,0,w-1))*3+c];b[(y*w+x)*3+c]=v/t}a=b}return{w,h,d:a}}
+const T=new Float32Array(3);
+function take(m,u,v){let x=clamp(u*m.w-.5,0,m.w-1.001),y=clamp(v*m.h-.5,0,m.h-1.001);const i=x|0,j=y|0,a=(j*m.w+i)*3,b=a+(j+1<m.h?m.w*3:0),q=i+1<m.w?3:0,d=m.d;x-=i;y-=j;const e=(1-x)*(1-y),f=x*(1-y),g=(1-x)*y,h=x*y;
+ for(let c=0;c<3;c++)T[c]=d[a+c]*e+d[a+q+c]*f+d[b+c]*g+d[b+q+c]*h}
+// ---------- the pipeline. src: linear 16-bit RGB. Renders rect (x0,y0,w,h) of a W x H frame ----------
+function render(src,W,H,x0,y0,w,h,out,stage){
+ const p=P, gain=2**p.exp, c=p.scale/100, r=p.red/100, wb=p.blue/100*(1-r), wg=(1-r)-wb;
+ const rec=new Float32Array(65536), ton=new Float32Array(65536), col=new Float32Array(65536), pv=Math.log(.18*K+1)/LK;
+ for(let i=0;i<65536;i++){const L=i/65535*gain; let t=Math.log(L*K+1)/LK;
+  t=pv+(t-pv)*p.con/100; const q=clamp(1-t,0,1); t-=p.blk/100*.3*q*q; if(t>1)t=1+.08*(1-Math.exp(-(t-1)/.08));
+  rec[i]=xx(XX.start+Math.max(0,t)*c*XX.range); ton[i]=Math.max(0,t); col[i]=enc(Math.min(1,L))}
+ const m=p.mid/100*.75, look=new Float32Array(N+1);
+ for(let i=0;i<=N;i++){const t=i/N*1.2, L=(Math.exp(t*LK)-1)/K; let v=enc(L); v=v<.75?v:.75+.25*(1-Math.exp(-(v-.75)/.25)); look[i]=v*(1-m)+m*v*v*(3-2*v)}
+ const long=Math.max(W,H), sg=Math.max(.32,p.size/100*long/3000), A=tile(512,sg,7), B=tile(389,Math.max(.5,sg*2),99);
+ // Grain: rms density scales with 1/sqrt(sampled area) and with sqrt(density). Film frame is 22 mm wide.
+ const pitch=XX.frame/long, ga=XX.rms*XX.aperture*Math.sqrt(Math.PI)/2/pitch/(3.545*Math.max(.3,.55*long/3000))*p.grain/100;
+ const gs=new Float32Array(65).map((_,i)=>{const u=i/8,j=Math.min(7,u|0);return FIT[j]+(FIT[j+1]-FIT[j])*(u-j)});
+ // Expansion: read density back through the film curve, so the toe costs shadow detail, as it does on real film.
+ const dLo=xx(XX.start), dHi=xx(XX.start+1.25*c*XX.range), back=new Float32Array(2049); for(let i=0;i<2049;i++){const D=dLo*.2+(dHi-dLo*.2)*i/2048, h=XX.toe*Math.log(Math.expm1(D/XX.gamma/XX.toe));back[i]=(h-XX.start)/c/XX.range}
+ const bk=2048/(dHi-dLo*.2), lift=p.fog/100*.022, ex=p.expand/100;
+ const mix=p.mix/100, sat=p.sat/100, vg=p.vig/100*.75, cx=W/2, cy=H/2, rr=1/(cx*cx+cy*cy), up=N/1.2;
+ const gl=p.glow/100*.4, so=p.soft/100, dn=p.dens/100, ti=p.tint/100, FL=p.fog/100*.07*dn, lens=stage>1&&stage!==5&&(gl>0||so>0);
+ const pr=new Float32Array(1025); for(let i=0;i<1025;i++){const e=i/1024, top=1-.42*dn, b=clamp((e-.93)/.07,0,1);pr[i]=top*e**(1+.95*dn)+(.95-top)*p.blow/100*b*b*(3-2*b)}
+ // Color cast by brightness, from released frames: cold peaks in the midtones, amber is strongest in the shadows, both fade toward white.
+ const CR=new Float32Array(257),CGr=new Float32Array(257),CB=new Float32Array(257),hu=p.hue/100;
+ for(let i=0;i<257;i++){const e=i/256; let r=1,b=1; if(ti<0){const w=e<.3?.55+.45*e/.3:Math.max(.3,1-(e-.3)*1.9);r=1+.33*ti*w;b=1-ti*w*(.2*hu-.13*(1-hu))}else if(ti>0){const w=e<.05?.5+e*10:e<.23?1:Math.max(.3,1-(e-.23)*1.95);r=1+.55*ti*w;b=1-.55*ti*w}
+  const n=1/(.2126*r+.7152+.0722*b);CR[i]=r*n;CGr[i]=n;CB[i]=b*n}
+ const TC=[CR,CGr,CB];
+ const CG=1.4; // color gain, matched to skin in a released before/after frame
+ let o=0;
+ for(let y=y0;y<y0+h;y++){const ya=(y&511)<<9, yb=(y%389)*389, dy=(y-cy)*(y-cy);
+  for(let x=x0;x<x0+w;x++){
+   const i=(y*W+x)*3; let R=src[i],G=src[i+1],Bl=src[i+2];
+   if(stage===0||stage===1){let a=col[R],b=col[G],d=col[Bl]; if(stage)a=b=d=enc(Math.min(1,(.2126*R+.7152*G+.0722*Bl)/65535*gain)); out[o]=a*255;out[o+1]=b*255;out[o+2]=d*255;out[o+3]=255;o+=4;continue}
+   const d2=((x-cx)*(x-cx)+dy)*rr, vi=1-vg*d2*(.4+.6*d2);
+   if(lens){const u=(x+.5)/W,z=(y+.5)/H; if(so){take(pic.sm,u,z);const k=Math.min(.92,so*(.3+1.1*d2));R+=(T[0]-R)*k;G+=(T[1]-G)*k;Bl+=(T[2]-Bl)*k} if(gl){take(pic.gm,u,z);R+=(T[0]-R)*gl;G+=(T[1]-G)*gl;Bl+=(T[2]-Bl)*gl} R|=0;G|=0;Bl|=0}
+   const q=(r*R+wg*G+wb*Bl)*vi|0, den=rec[q], tn=ton[q];
+   let v;
+   if(stage===2)v=look[Math.min(N,tn*up)|0];
+   else{const g=(A[ya+(x&511)]*.9+B[yb+x%389]*.44)*ga*Math.sqrt(XX.base+den)*gs[Math.min(64,tn*64|0)], neg=Math.max(0,den+g);
+    if(stage===3)v=.92-.85*neg; else v=look[clamp((back[clamp((neg-dLo*.2)*bk,0,2048)|0]*ex+lift/c)*up,0,N)|0]}
+   if(stage>4){
+    const a=col[R],b=col[G],d=col[Bl], l=.2126*a+.7152*b+.0722*d, f=stage===5?1:mix, k=stage===5?0:(1-mix)*v;
+    out[o]=(k+f*clamp(l+(a-l)*sat,0,1))*255; out[o+1]=(k+f*clamp(l+(b-l)*sat,0,1))*255; out[o+2]=(k+f*clamp(l+(d-l)*sat,0,1))*255;
+    if(stage===6){const hold=Math.min(1,v*1.25/(l+.02)), lv=pr[clamp(k+f*l,0,1)*1024|0]*256|0; for(let c=0;c<3;c++){const e=pr[clamp(k+f*l+f*CG*((c?c>1?d:b:a)-l)*sat*hold,0,1)*1024|0];out[o+c]=(FL+(1-FL)*e)*TC[c][lv]*255}}
+   }else out[o]=out[o+1]=out[o+2]=v*255;
+   out[o+3]=255;o+=4}}
+}
+// ---------- image store ----------
+let full=null, name='sample'; const pic={};
+function shrink(s,L){const k=Math.min(1,L/Math.max(s.w,s.h)), w=Math.max(1,Math.round(s.w*k)),h=Math.max(1,Math.round(s.h*k)); if(k===1)return s;
+ const d=new Uint16Array(w*h*3);
+ for(let y=0;y<h;y++){const a=Math.floor(y*s.h/h),b=Math.max(a+1,Math.floor((y+1)*s.h/h));
+  for(let x=0;x<w;x++){const e=Math.floor(x*s.w/w),f=Math.max(e+1,Math.floor((x+1)*s.w/w)); let r=0,g=0,u=0,n=0;
+   for(let j=a;j<b;j++)for(let i=e;i<f;i++){const q=(j*s.w+i)*3;r+=s.d[q];g+=s.d[q+1];u+=s.d[q+2];n++}
+   const q=(y*w+x)*3;d[q]=r/n;d[q+1]=g/n;d[q+2]=u/n}}
+ return{w,h,d}}
+function cut(s){const z=P.fz/100; let w=s.w*z,h=w/1.37; if(h>s.h*z&&s.w>=s.h*1.37){h=s.h*z;w=h*1.37} w=Math.round(w);h=Math.min(s.h,Math.round(h)); const x0=Math.round((s.w-w)*P.fx/100),y0=Math.round((s.h-h)*P.fy/100),d=new Uint16Array(w*h*3);
+ for(let y=0;y<h;y++){const a=((y+y0)*s.w+x0)*3;d.set(s.d.subarray(a,a+w*3),y*w*3)} return{w,h,d}}
+// Small pictures are enlarged (up to 2.5x) before the film-out, so the grain is finer than the photo's own pixels.
+function grow(s){const k=Math.min(2.5,(phone?2600:3600)/Math.max(s.w,s.h)); if(k<1.1)return s; const w=Math.round(s.w*k),h=Math.round(s.h*k),d=new Uint16Array(w*h*3),cr=t=>[((-.5*t+1)*t-.5)*t,((1.5*t-2.5)*t)*t+1,((-1.5*t+2)*t+.5)*t,((.5*t-.5)*t)*t];
+ const go=(a,sw,sh,dw,dh,vert)=>{const b=new Float32Array(dw*dh*3),N=vert?dh:dw,M=vert?sh:sw;for(let i=0;i<N;i++){const f=(i+.5)*M/N-.5,j=Math.floor(f),c=cr(f-j),q=[0,1,2,3].map(e=>clamp(j-1+e,0,M-1)*(vert?sw:1)*3);
+   for(let l=0,E=vert?dw:dh;l<E;l++){const A=(vert?l:l*sw)*3,O=(vert?i*dw+l:l*dw+i)*3;for(let e=0;e<3;e++)b[O+e]=a[A+q[0]+e]*c[0]+a[A+q[1]+e]*c[1]+a[A+q[2]+e]*c[2]+a[A+q[3]+e]*c[3]}}return b};
+ const o=go(go(s.d,s.w,s.h,w,s.h,false),w,s.h,w,h,true);for(let i=0;i<d.length;i++)d[i]=clamp(o[i],0,65535);return{w,h,d}}
+let big2=null;
+// ---------- background blur, for photos of people ----------
+let near=null, dofKey='', dofPic=null, dw=null, wantCut=false;
+function cutInput(s){const k=Math.min(1,960/Math.max(s.w,s.h)),w=Math.max(32,Math.round(s.w*k/32)*32),h=Math.max(32,Math.round(s.h*k/32)*32),m=shrink(s,1300),n=w*h,px=new Float32Array(n*3);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){take(m,(x+.5)/w,(y+.5)/h);for(let c=0;c<3;c++)px[c*n+y*w+x]=enc(T[c]/65535)*2-1} return{px,w,h}}
+function getCut(){if(near||wantCut)return; wantCut=true; const src=full; busy('Loading cutout model');
+ dw||=new Worker('cutout-worker.js',{type:'module'}); const stop=m=>{wantCut=false;busy('');if(m){P.dof=0;sync();keep();say(m)}};
+ dw.onerror=()=>{dw=null;stop("Background blur couldn't start in this browser.")};
+ dw.onmessage=({data})=>{if(data.stage)return busy('Finding the person'); if(data.error){console.warn(data.error);return stop("Background blur couldn't run on this device.")}
+  stop(); if(src!==full)return getCut(); let t=0;for(const v of data.d)t+=v;t/=data.d.length; if(t<.02||t>.95)return stop("No person found, so background blur is off for this photo."); near=data; setup()};
+ const i=cutInput(full);dw.postMessage(i,[i.px.buffer])}
+// Only the background's share of each pixel is swapped for its blurred version, so hair and edges keep their own detail.
+function dofFull(){const key=''+P.dof; if(dofKey===key&&dofPic)return dofPic; const s=full,L=shrink(s,1100),{w,h}=L,n=w*h;
+ const A={w:near.w,h:near.h,d:new Float32Array(near.w*near.h*3)};for(let i=0;i<near.d.length;i++)A.d[i*3]=near.d[i];
+ const seed=new Float32Array(n*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){take(A,(x+.5)/w,(y+.5)/h);const i=y*w+x,g=Math.max(1e-4,(1-T[0])**3);for(let c=0;c<3;c++)seed[i*4+c]=L.d[i*3+c]*g;seed[i*4+3]=g}
+ const blur=rad=>{let a=seed;for(let pass=0;pass<6;pass++){const v=pass&1,b=new Float32Array(a.length),N=v?w:h,B=v?h:w,st=(v?w:1)*4;for(let l=0;l<N;l++){const o=(v?l:l*w)*4;for(let c=0;c<4;c++){let t=0;for(let i=-rad;i<=rad;i++)t+=a[o+clamp(i,0,B-1)*st+c];for(let i=0;i<B;i++){b[o+i*st+c]=t/(2*rad+1);t+=a[o+Math.min(B-1,i+rad+1)*st+c]-a[o+Math.max(0,i-rad)*st+c]}}}a=b}
+  const d=new Float32Array(n*3);for(let i=0;i<n;i++){const g=a[i*4+3]||1e-9;for(let c=0;c<3;c++)d[i*3+c]=a[i*4+c]/g}return{w,h,d}};
+ const far=blur(Math.max(1,Math.round(P.dof/100*Math.max(w,h)/145))), here=blur(2), out=new Uint16Array(s.d.length);
+ for(let y=0,j=0;y<s.h;y++)for(let x=0;x<s.w;x++,j+=3){const u=(x+.5)/s.w,v=(y+.5)/s.h;take(A,u,v);const m=1-clamp((T[0]-.04)/.92,0,1);if(m<=0){out[j]=s.d[j];out[j+1]=s.d[j+1];out[j+2]=s.d[j+2];continue}
+  take(far,u,v);const r=T[0],g=T[1],b=T[2]; if(m<1)take(here,u,v);
+  for(let c=0;c<3;c++){const q=s.d[j+c],f=c?c>1?b:g:r;out[j+c]=m>=1?f:clamp(q+m*(f-T[c]),0,65535)}}
+ dofKey=key;return dofPic={w:s.w,h:s.h,d:out}}
+const base=()=>P.dof>0&&near?dofFull():full;
+let ox=.5, oy=.5;
+function setup(){if(P.dof>0&&!near)getCut(); const f=base(), s=crop?cut(f):f; big2=null; pic.src=s; pic.prev=shrink(s,1400); pic.sm=blurMap(s,620,.9); pic.gm=blurMap(s,180,5); pic.th=shrink(pic.prev,170); ox=oy=.5; draw(); thumbs()}
+const fine=()=>big2||=grow(pic.src);
+const big=$('big'), bx=big.getContext('2d'), NAMES=['Original','Plain B&W','Ortho','Thin negative','Expanded','Color layer','Final'];
+let held=false, queued=0;
+function draw(){queued||=requestAnimationFrame(()=>{queued=0; const st=held?0:view; let s=pic.prev,x=0,y=0,w=s.w,h=s.h;
+ if(zoom){s=fine(); const b=$('stage').getBoundingClientRect(), q=Math.min(2,devicePixelRatio||1); w=Math.min(s.w,Math.round(b.width*q)); h=Math.min(s.h,Math.round(b.height*q)); x=Math.round((s.w-w)*ox); y=Math.round((s.h-h)*oy); big.style.width=w/q+'px'}else big.style.width='';
+ big.width=w;big.height=h; const im=bx.createImageData(w,h); render(s.d,s.w,s.h,x,y,w,h,im.data,st); bx.putImageData(im,0,0);
+ $('tag').textContent=NAMES[st]+(zoom?', drag to pan':st===6?', hold to see original':'')})}
+let tt; function thumbs(){clearTimeout(tt);tt=setTimeout(()=>{const s=pic.th;document.querySelectorAll('#strip canvas').forEach((c,i)=>{c.width=s.w;c.height=s.h;const g=c.getContext('2d'),im=g.createImageData(s.w,s.h);render(s.d,s.w,s.h,0,0,s.w,s.h,im.data,i);g.putImageData(im,0,0)})},140)}
+// ---------- controls ----------
+$('strip').innerHTML=NAMES.map((n,i)=>`<button data-v="${i}"><canvas></canvas>${n.replace('&','&amp;')}</button>`).join('');
+$('presets').innerHTML=Object.keys(PRE).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+{let h='';for(const s of S)h+=s.h?`${h?'</fieldset>':''}<fieldset><h2>${s.h}</h2><p>${s.d}</p>`:`<label class="s" for="i-${s.k}">${s.n}<output id="o-${s.k}"></output><input id="i-${s.k}" type="range" min="${s.a}" max="${s.b}" step="${s.s}"></label>`;$('ctl').innerHTML=h+'</fieldset>'}
+function sync(){for(const s of S)if(s.k){$('i-'+s.k).value=P[s.k];$('o-'+s.k).textContent=s.f(P[s.k])}
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pre)); document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===view));
+ $('zoom').setAttribute('aria-pressed',zoom);$('crop').setAttribute('aria-pressed',crop);$('stage').classList.toggle('px',zoom)}
+for(const s of S)if(s.k)$('i-'+s.k).addEventListener('input',e=>{P[s.k]=+e.target.value;if(KEEP.includes(s.k)){if(s.k!=='dof')crop=true;sync();keep();clearTimeout(ft);ft=setTimeout(setup,s.k==='dof'?260:60);return} pre='';sync();keep();draw();thumbs()});
+let ft;
+$('presets').onclick=e=>{const n=e.target.dataset.p;if(!n)return;{const o=Object.fromEntries(KEEP.map(k=>[k,P[k]]));P={...BASE,...PRE[n],...o}}pre=n;sync();keep();draw();thumbs()};
+$('reset').onclick=()=>{P={...BASE};pre='Daylight';crop=false;sync();keep();setup()};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.v;sync();draw()}};
+$('zoom').onclick=()=>{zoom=!zoom;sync();draw()};
+$('crop').onclick=()=>{crop=!crop;sync();keep();setup()};
+{const st=$('stage');let d=null,t; st.onpointerdown=e=>{if(zoom){d=[e.clientX,e.clientY,ox,oy];st.setPointerCapture(e.pointerId)}else{t=setTimeout(()=>{held=true;draw()},180)}};
+ st.onpointermove=e=>{if(!d)return;const q=Math.min(2,devicePixelRatio||1),s=fine();ox=clamp(d[2]-(e.clientX-d[0])*q/Math.max(1,s.w-big.width),0,1);oy=clamp(d[3]-(e.clientY-d[1])*q/Math.max(1,s.h-big.height),0,1);draw()};
+ st.onpointercancel=()=>{d=null;clearTimeout(t);if(held){held=false;draw()}};
+ st.onpointerup=st.onpointercancel; st.oncontextmenu=e=>e.preventDefault()}
+addEventListener('resize',()=>{if(zoom)draw()});
+// ---------- loading ----------
+const busy=t=>{$('busy').hidden=!t;$('busy').textContent=t||''}, say=t=>$('msg').textContent=t, tick=()=>new Promise(r=>setTimeout(r,30));
+async function fromBlob(b){const im=await createImageBitmap(b), k=Math.min(1,MAX/Math.max(im.width,im.height)), w=Math.round(im.width*k),h=Math.round(im.height*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);im.close();
+ const a=g.getImageData(0,0,w,h).data,d=new Uint16Array(w*h*3);for(let i=0,j=0;i<a.length;i+=4){d[j++]=DEC[a[i]];d[j++]=DEC[a[i+1]];d[j++]=DEC[a[i+2]]} c.width=0; return{w,h,d}}
+function decodeRaw(buf){return new Promise((ok,no)=>{const w=new Worker('raw-worker.js',{type:'module'}), end=(f,v)=>{clearTimeout(t);w.terminate();f(v)}, t=setTimeout(()=>end(no,Error('timed out')),90000);
+ w.onerror=e=>end(no,Error(e.message||'decoder did not start')); w.onmessage=({data})=>data.error?end(no,Error(data.error)):end(ok,data); w.postMessage({buf,max:MAX})})}
+function fromRaw(o){let s={w:o.w,h:o.h,d:o.d}; s=shrink(s,MAX);
+ const H=new Uint32Array(4096);let n=0;for(let i=1;i<s.d.length;i+=21){H[s.d[i]>>4]++;n++} let q=0,i=4095;for(;i>8&&q<n*.006;i--)q+=H[i];
+ const k=clamp(4095/(i+1)*.95,1,24); if(k>1.02){for(let j=0;j<s.d.length;j++)s.d[j]=Math.min(65535,s.d[j]*k)} return s}
+// Largest ordinary JPEG inside a RAW file. Lossless JPEG blocks hold sensor data, so they are skipped.
+async function embedded(buf){const u=new Uint8Array(buf),v=[];
+ for(let i=0;i<u.length-3;i++){if(u[i]!==255||u[i+1]!==216||u[i+2]!==255)continue; let p=i+2;
+  while(p<u.length-9&&u[p]===255){const m=u[p+1],l=u[p+2]<<8|u[p+3]; if(m>=192&&m<=194){v.push([(u[p+5]<<8|u[p+6])*(u[p+7]<<8|u[p+8]),i]);break} if(m===195||m===218||l<2)break; p+=2+l}}
+ v.sort((a,b)=>b[0]-a[0]); for(const[,i]of v.slice(0,4))try{return await fromBlob(new Blob([u.subarray(i)],{type:'image/jpeg'}))}catch{} throw Error('no preview')}
+async function open(f){if(!f)return; const ext=(f.name.split('.').pop()||'').toLowerCase(), web=/^(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/.test(ext)||/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(f.type);
+ busy(web?'Opening photo':'Developing RAW file'); $('saved').textContent=''; await tick();
+ try{let s,note='';
+  if(web)s=await fromBlob(f); else{const buf=await f.arrayBuffer(); try{const o=await decodeRaw(buf);s=fromRaw(o);note=(o.camera?o.camera+' RAW':'RAW')+' decoded at 16 bits. '}
+   catch(e){console.warn('RAW decode failed:',e.message); s=await embedded(buf);note="Couldn't decode this camera's RAW data, so this uses the preview stored inside the file. "}}
+  full=s;near=dofPic=null;dofKey='';name=f.name.replace(/\.[^.]+$/,'')||'photo';view=6;sync();setup(); say(`${f.name}: ${s.w} × ${s.h}. ${note}Processed on this device, not uploaded.`)}
+ catch(e){console.warn(e);say(/hei[cf]/.test(ext)?"This browser can't read HEIC. Export the photo as JPEG, or open this page in Safari.":"Couldn't open that file. Try a JPEG, PNG or DNG.")}
+ busy('')}
+$('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();open(e.dataTransfer.files[0])});
+addEventListener('paste',e=>{const f=e.clipboardData?.files[0];if(f)open(f)});
+// ---------- saving ----------
+let dl=null; window.claude?.use?.('downloads').then(d=>dl=d,()=>{});
+$('save').onclick=async()=>{const b=$('save');b.disabled=true;busy('Rendering full size');await tick();
+ try{const s=fine(),c=document.createElement('canvas');c.width=s.w;c.height=s.h;const g=c.getContext('2d');
+  for(let y=0;y<s.h;y+=256){const h=Math.min(256,s.h-y),im=g.createImageData(s.w,h);render(s.d,s.w,s.h,0,y,s.w,h,im.data,6);g.putImageData(im,0,y);busy('Rendering full size, '+Math.round((y+h)/s.h*100)+'%');await new Promise(r=>setTimeout(r))}
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); if(!bl)throw Error('encode');
+  let ok=false; if(dl)try{await dl.save({filename:name+'-chromatic-x.jpg',data:bl});ok=true;say('Saved '+name+'-chromatic-x.jpg at '+s.w+' × '+s.h+'.')}catch(e){console.warn(e)}
+  if(!ok){const im=new Image();im.alt='Finished photo';im.src=URL.createObjectURL(bl);$('saved').replaceChildren(im);say('Nothing was downloaded. The finished photo is below: press and hold it, or right-click, to save it.')}
+ }catch(e){console.warn(e);say("Couldn't render at full size on this device. Try a smaller photo.")} busy('');b.disabled=false};
+// ---------- sample drawing ----------
+function sample(){const W=1370,H=1000,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
+ let z=5;const R=()=>(z=z*16807%2147483647)/2147483647;
+ const grad=(x,y,r,X,Y,q,...s)=>{const a=g.createRadialGradient(x,y,r,X,Y,q);s.forEach((v,i)=>a.addColorStop(i/(s.length-1),v));return a};
+ const path=(f,d)=>{g.fillStyle=f;g.fill(new Path2D(d))}, el=(f,x,y,a,b,t=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,t,0,7);g.fill()};
+ let a=g.createLinearGradient(0,0,0,760);a.addColorStop(0,'#5d86b8');a.addColorStop(1,'#c3cdd2');g.fillStyle=a;g.fillRect(0,0,W,H);
+ g.filter='blur(26px)';for(let i=0;i<16;i++)el('#e6e6e2aa',R()*W,60+R()*330,90+R()*170,18+R()*34); g.filter='blur(3px)';
+ path('#66736a','M0 640Q250 540 520 620T1000 590T1370 630V1000H0Z');
+ for(let i=0;i<26;i++){const x=i<13?R()*400:980+R()*390,w=5+R()*15;g.fillStyle='#2e3029';g.fillRect(x,R()*160,w,820);for(let j=0;j<7;j++){g.save();g.translate(x+w/2,80+j*75+R()*40);g.rotate((R()-.5)*2.4);g.fillRect(0,0,120*R()+30,3);g.restore()}}
+ path('#55503a','M0 800Q400 740 700 790T1370 770V1000H0Z'); g.filter='blur(1.5px)';
+ path(grad(620,520,80,690,640,520,'#c99a35','#8f6a22','#4d3810'),'M330 1000C350 800 455 725 500 600C480 330 560 190 690 185C825 190 900 335 878 600C925 725 1030 800 1050 1000Z');
+ path('#2b1d10','M540 590C515 370 585 262 690 260C798 262 864 370 838 590C815 735 760 790 690 792C618 790 562 735 540 590Z');
+ path(grad(640,430,30,700,520,300,'#edc3a6','#d79f82','#9c6350'),'M566 500C562 370 610 305 690 304C772 305 818 370 814 500C810 620 750 725 690 728C630 725 570 620 566 500Z');
+ g.save();g.clip(new Path2D('M566 500C562 370 610 305 690 304C772 305 818 370 814 500C810 620 750 725 690 728C630 725 570 620 566 500Z'));
+ g.filter='blur(16px)';el('#c4604f99',612,560,40,30);el('#c4604f99',770,560,40,30);el('#b9503f88',690,558,20,24);el('#7a3f3277',800,520,40,190);
+ g.filter='blur(2px)';for(let i=0;i<150;i++)el(R()<.6?'#b5483a55':'#8a4a3455',570+R()*240,320+R()*390,1+R()*5,1+R()*4);
+ g.filter='blur(5px)';el('#8c4f42aa',636,480,40,20);el('#8c4f42aa',746,480,40,20);path('#a5675588','M684 480C676 540 660 566 668 580Q692 594 716 580C722 566 706 540 700 480Z');g.restore();
+ g.filter='blur(1px)';for(const x of[636,746]){path('#e4d8cf',`M${x-30} 484Q${x} 462 ${x+30} 484Q${x} 502 ${x-30} 484Z`);el('#4f8fd0',x,483,12.5,12.5);el('#101418',x,483,5,5);el('#fff',x-4,478,2.4,2.4);g.strokeStyle='#4a2a1e';g.lineWidth=4;g.beginPath();g.moveTo(x-31,484);g.quadraticCurveTo(x,461,x+31,484);g.stroke();g.lineWidth=10;g.beginPath();g.moveTo(x-36,452);g.quadraticCurveTo(x,434,x+36,450);g.stroke()}
+ path('#b23f3f','M644 640Q668 624 690 634Q712 624 738 640Q712 672 690 672Q666 672 644 640Z');g.strokeStyle='#5d1a1c';g.lineWidth=3;g.beginPath();g.moveTo(646,641);g.quadraticCurveTo(690,650,736,641);g.stroke();
+ path('#8d0d0d','M728 330Q748 352 744 400Q764 440 780 470Q792 540 784 612Q776 616 774 606Q778 540 766 486Q742 440 732 404Q724 360 716 338Z');path('#8d0d0d','M662 668Q668 720 664 764Q658 772 654 762Q658 716 652 662Z');
+ path('#4a3220','M1090 1000L1108 610L1134 610L1140 1000Z');g.filter='blur(34px)';el('#ff8a2a77',1120,520,150,170);g.filter='blur(4px)';path('#f0701a','M1120 640C1060 610 1066 540 1098 500C1104 455 1090 430 1116 380C1130 440 1176 470 1172 545C1176 610 1150 636 1120 640Z');path('#ffd35a','M1120 634C1088 610 1094 560 1114 525C1120 500 1118 480 1122 462C1134 505 1154 530 1148 580C1148 612 1136 630 1120 634Z');
+ const im=g.getImageData(0,0,W,H).data,d=new Uint16Array(W*H*3);for(let i=0,j=0;i<im.length;i+=4){d[j++]=DEC[im[i]];d[j++]=DEC[im[i+1]];d[j++]=DEC[im[i+2]]} return{w:W,h:H,d}}
+const start=o=>{if(o)restore(o);sync();full=sample();P.dof=0;sync();setup()};
+window.claude?.hot?.snapshot?.(state);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script></body></html>

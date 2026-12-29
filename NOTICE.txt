@@ -1,0 +1,21 @@
+CHROMATIC-X
+Copyright (C) 2026 Zachary Brenner
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. It comes with ABSOLUTELY NO WARRANTY. See LICENSE.txt.
+
+Source code: index.html, raw-worker.js and cutout-worker.js are served as
+written, unminified. They are the complete source of CHROMATIC-X itself.
+
+Third-party components
+- FlashRaw 0.7.2, RAW decoding. MIT OR Apache-2.0. https://github.com/ybouane/flashraw
+- ONNX Runtime Web 1.31.1, model runtime. MIT, (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime
+- MODNet, 8-bit ONNX conversion, person cutout. Apache-2.0. https://huggingface.co/Xenova/modnet and https://github.com/ZHKKKe/MODNet
+- Barlow typeface. SIL Open Font License 1.1.
+
+Data
+- Contrast, granularity and frequency response figures: Kodak publication H-1-5222 (Eastman Double-X).
+
+Not affiliated with or endorsed by Kodak, Focus Features or the makers of Werwulf.
