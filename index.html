@@ -293,6 +293,7 @@ $('save').onclick=async()=>{const b=$('save');b.disabled=true;busy('Rendering fu
   for(let y=0;y<s.h;y+=256){const h=Math.min(256,s.h-y),im=g.createImageData(s.w,h);render(s.d,s.w,s.h,0,y,s.w,h,im.data,6);g.putImageData(im,0,y);busy('Rendering full size, '+Math.round((y+h)/s.h*100)+'%');await new Promise(r=>setTimeout(r))}
   const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); if(!bl)throw Error('encode');
   let ok=false; if(dl)try{await dl.save({filename:name+'-chromatic-x.jpg',data:bl});ok=true;say('Saved '+name+'-chromatic-x.jpg at '+s.w+' × '+s.h+'.')}catch(e){console.warn(e)}
+  if(!ok&&!window.claude&&self===top){const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=name+'-chromatic-x.jpg';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),60000);ok=true;say('Saved '+l.download+' at '+s.w+' × '+s.h+'.')}
   if(!ok){const im=new Image();im.alt='Finished photo';im.src=URL.createObjectURL(bl);$('saved').replaceChildren(im);say('Nothing was downloaded. The finished photo is below: press and hold it, or right-click, to save it.')}
  }catch(e){console.warn(e);say("Couldn't render at full size on this device. Try a smaller photo.")} busy('');b.disabled=false};
 // ---------- sample drawing ----------
